@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07141d">
+<title>星夜圣诞树</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="gift.css?scene=rose3"></head>
+<body>
+<dialog id="arrival" aria-labelledby="arrival-title" aria-describedby="arrival-copy">
+  <div class="arrival-layout">
+    <svg class="arrival-mark" viewBox="0 0 240 200" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M42 157c20-6 28-22 43-31 11-7 21-8 31-14l29-17c6-3 12 2 8 8l-27 22c15-1 25-5 37-12l27-17c7-4 13 2 7 8l-31 29c-11 10-28 17-47 20l-34 6-20 16" stroke-width="2.3"/>
+        <path d="M140 117l31-25c5-4 10-1 9 4m-17 17 28-23c5-3 9 0 6 5M50 164l16 11" stroke-width="1.4"/>
+        <path d="M127 21c-2 21-7 27-23 31 17 2 21 10 23 31 3-22 7-28 24-31-17-4-21-11-24-31Z" fill="#c4aab2" stroke="none"/>
+        <path d="M160 51v16m-7-8h14M90 79v11m-5-5h10"/>
+        <path d="M62 115c-32-10 2-48 56-65m27-8c43-12 65-7 62 5-2 10-17 23-32 31" opacity=".35"/>
+      </g>
+    </svg>
+    <h2 id="arrival-title">把星光托在手心</h2>
+    <p id="arrival-copy">开启摄像头，张开手掌让星光散开，<br>用指尖放大树旁的相框。</p>
+    <form method="dialog" class="arrival-actions">
+      <button id="enter-camera" value="camera">开启摄像头</button>
+      <button id="enter-pointer" value="pointer">直接进入</button>
+    </form>
+    <small>仅在本机识别手势，摄像头画面默认收起。</small>
+  </div>
+</dialog>
+<script>
+  const entryDialog = document.getElementById('arrival');
+  entryDialog.showModal();
+  entryDialog.addEventListener('close', () => {
+    window.entryChoice = entryDialog.returnValue || 'pointer';
+    document.getElementById('notice').textContent = '正在打开星夜…';
+    window.dispatchEvent(new Event('noel-enter'));
+  }, {once:true});
+</script>
+<main id="world" aria-label="星夜圣诞树"></main>
+<header class="greeting">
+<div class="brand" lang="fr"><span aria-hidden="true">✧</span> Aurora Noël</div>
+<h1 lang="en">Merry <em>Christmas</em></h1>
+<p class="wish">愿今夜的星光，落在你身旁。</p>
+<div class="countdown" aria-label="圣诞倒计时"><span id="count-label">距离圣诞节</span><time id="count"></time></div>
+</header>
+<nav aria-label="场景控制"><button id="music" aria-label="播放音乐" title="播放音乐" aria-pressed="false"></button><button id="camera" aria-label="开启手势" title="开启手势" aria-pressed="false"></button><button id="preview" hidden aria-controls="tracking" aria-expanded="false">展开画面</button></nav>
+<footer><span class="hint" id="hint">拖动旋转　滚轮缩放　按住绽放</span>
+<details id="guide"><summary>操作指南</summary><section>
+<h2>操作指南</h2>
+<dl><dt>旋转与缩放</dt><dd>拖动画面旋转圣诞树。滚动鼠标滚轮，或在触屏上用双指缩放。</dd>
+<dt>星光与相框</dt><dd>按住画面，星光会散开，松开后重新聚成树。鼠标移到相框上，相框会原地放大；触屏上轻点相框即可。</dd>
+<dt>手势</dt><dd>点手掌图标开启摄像头。张掌让星光绽放；保持张掌，把食指尖对准相框就能在星光中放大相框。在树上的粉光旁捏合拇指与食指，移动指尖可带走附近的光粉，松开后光粉会飘回枝头，单指指向相框可放大相框。握拳后左右移动可转树。同时伸出食指和中指（可以并拢），无名指和小指自然弯曲，上移拉近，下移拉远。松开手势即可停在当前视距。</dd>
+<dt>音乐</dt><dd>点音符播放或暂停音乐。<span id="song-hint" hidden>轻点树上的唱片，可以播放或暂停那首歌。</span></dd></dl>
+</section></details></footer>
+<div id="notice" role="status"></div><div id="tracking"></div><div id="gesture-label" hidden></div>
+<audio id="player" preload="none" loop src="audio/silent-night-music-box.mp3"></audio>
+<script type="module" src="./gift.js"></script></body></html>

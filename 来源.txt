@@ -1,0 +1,1 @@
+原场景与素材来自 Aurora Noël（https://aurora-noel.pages.dev/）。光粉分布参考 https://github.com/1250422131/noel-particle-tree 。使用 Three.js、React 和 MediaPipe Hands。
