@@ -28,10 +28,24 @@ async function toggleTrack(src){
   if(track===src&&!player.paused){player.pause();return}
   if(track!==src){player.pause();track=src;player.src=src;player.loop=src===ambient}
   try{
-    if(!ctx){ctx=new AudioContext();analyser=ctx.createAnalyser();analyser.fftSize=256;bands=new Uint8Array(analyser.frequencyBinCount);ctx.createMediaElementSource(player).connect(analyser);analyser.connect(ctx.destination)}
-    await ctx.resume();await player.play();
+    unlockAudio();
+    await player.play();
   }catch(e){if(e.name!=='AbortError'){notice('这首歌暂时无法播放');if(track===personal){track=ambient;player.src=ambient;player.loop=true;reflect()}}}
 }
+function unlockAudio(){
+  if(location.protocol==='file:' || !window.AudioContext)return;
+  try{
+    if(!ctx){
+      ctx=new AudioContext();
+      analyser=ctx.createAnalyser();analyser.fftSize=256;
+      bands=new Uint8Array(analyser.frequencyBinCount);
+      analyser.connect(ctx.destination);
+      ctx.createMediaElementSource(player).connect(analyser);
+    }
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+  }catch{}
+}
+window.addEventListener('noel-audio-unlock',unlockAudio,{once:true});
 player.volume=.53;
 for(const e of ['playing','pause','ended','error']) player.addEventListener(e,reflect);
 music.onclick=()=>toggleTrack(track);

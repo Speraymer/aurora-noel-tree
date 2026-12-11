@@ -26,6 +26,14 @@
 <script>
   const entryDialog = document.getElementById('arrival');
   entryDialog.showModal();
+  entryDialog.querySelector('form').addEventListener('submit', () => {
+    const audio = document.getElementById('player');
+    audio.volume = .53;
+    window.dispatchEvent(new Event('noel-audio-unlock'));
+    audio.play().catch(() => {
+      if (audio.paused) document.getElementById('music').title = '点击播放背景音乐';
+    });
+  });
   entryDialog.addEventListener('close', () => {
     window.entryChoice = entryDialog.returnValue || 'pointer';
     document.getElementById('notice').textContent = '正在打开星夜…';
