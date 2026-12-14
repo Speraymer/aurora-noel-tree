@@ -8,7 +8,7 @@ nav{position:absolute;bottom:clamp(20px,3.8vh,42px);left:50%;transform:translate
 nav button{border:0;display:grid;place-items:center;border-radius:50%;width:42px;height:42px;background:transparent;color:#d5c6ab;transition:background .2s,color .2s}
 nav button:hover,nav button[aria-pressed=true]{background:#c7a76c27;color:#ffdeb0}button svg{width:21px;height:21px;display:block}
 #notice{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);text-align:center;font-size:13px;background:#0a1922de;color:#fff4df;border-radius:16px;padding:8px 15px}#notice:empty{display:none}
-.tracking-input{position:fixed;left:-1000px;top:0;width:20px;height:15px;pointer-events:none}.hand-cursor{display:none;position:fixed;transform:translate(-50%,-50%);width:18px;height:18px;border:2px solid #ffdd9b;border-radius:50%;box-shadow:0 0 10px #ffda84;pointer-events:none;z-index:5}
+.hand-cursor{display:none;position:fixed;transform:translate(-50%,-50%);width:18px;height:18px;border:2px solid #ffdd9b;border-radius:50%;box-shadow:0 0 10px #ffda84;pointer-events:none;z-index:5}
 @keyframes dawn{from{opacity:.08}to{opacity:1}}@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 
 [hidden]{display:none!important}
@@ -79,12 +79,45 @@ details h2{margin:0 0 14px;font-size:16px;font-weight:500;color:#ffdfad}dl,dd{ma
 @media(max-height:420px){.arrival-mark{width:68px}#arrival p br{display:none}.arrival-actions{margin:10px 0}.arrival-layout small{line-height:1.5}}
 @media(max-width:540px){#arrival h2{font-size:clamp(28px,8.1vw,40px)}.arrival-actions{gap:12px}.arrival-actions button{font-size:14px}}
 #preview{width:auto;padding:0 12px;border-radius:20px;font-size:12px}
-#tracking canvas.tracking-input,#tracking.expanded video{
-  position:fixed;top:auto;left:auto;right:4vw;bottom:calc(97px + env(safe-area-inset-bottom));
-  width:min(204px,36vw,29vh);height:auto;aspect-ratio:4/3;object-fit:contain;transform:scaleX(-1);pointer-events:none;z-index:3
+/* Mirror the image and the landmarks, but keep warning arrows in screen space. */
+.hand-frame{
+  position:fixed;right:4vw;bottom:calc(97px + env(safe-area-inset-bottom));z-index:3;
+  width:min(242px,33vw,calc(27vh * var(--video-aspect,1.33333)));
+  aspect-ratio:var(--video-aspect,1.33333);pointer-events:none;isolation:isolate;
+  background:#03141fc4;border-radius:11px;
+  box-shadow:0 0 0 1px #ffe5b59e,0 5px 24px #010c1799;
 }
-#tracking.expanded video{z-index:2;border-radius:14px;background:#10242e}
+.hand-frame .tracking-input{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  transform:scaleX(-1);border-radius:inherit;
+}
+#tracking:not(.expanded) video{opacity:0}
 #tracking canvas{filter:drop-shadow(0 1px 2px #0c3025)}
+.hand-frame::after{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;
+  --line:linear-gradient(#ffe7b7,#ffe7b7);
+  background:
+    var(--line) left top,var(--line) right top,var(--line) left bottom,var(--line) right bottom,
+    var(--line) left top,var(--line) right top,var(--line) left bottom,var(--line) right bottom;
+  background-size:21px 2px,21px 2px,21px 2px,21px 2px,2px 21px,2px 21px,2px 21px,2px 21px;
+  background-repeat:no-repeat;
+}
+.hand-frame i{
+  position:absolute;display:grid;place-items:center;opacity:0;color:#ffb15e;
+  background:currentColor;box-shadow:0 0 10px #ff851f;transition:opacity .11s ease-out;
+}
+.hand-frame i::before{
+  content:"";width:9px;height:9px;border:solid currentColor;border-width:3px 3px 0 0;
+  filter:drop-shadow(0 1px 2px #180c05);position:absolute;transform:rotate(var(--turn)) translate(11px,-11px);
+}
+.edge-left,.edge-right{width:3px;top:11px;bottom:11px}
+.edge-top,.edge-bottom{height:3px;left:11px;right:11px}
+.edge-left{left:-1px;--turn:45deg}
+.edge-right{right:-1px;--turn:225deg}
+.edge-top{top:-1px;--turn:135deg}
+.edge-bottom{bottom:-1px;--turn:315deg}
+.hand-frame[data-edge~="left"] .edge-left,.hand-frame[data-edge~="right"] .edge-right,
+.hand-frame[data-edge~="top"] .edge-top,.hand-frame[data-edge~="bottom"] .edge-bottom{opacity:1}
 .hand-cursor{display:block;box-shadow:0 0 0 1px #694d3290,0 0 13px #ffda84}
 .hand-cursor[data-pinch=true]{width:13px;height:13px;border:2px solid #ffb6d0;background:#ff91be70;box-shadow:0 0 15px #ffa0cd}
 #gesture-label{
@@ -111,7 +144,7 @@ nav{z-index:5}
   .gestures .hint{display:none}
   .gestures footer{justify-content:flex-end}
   #gesture-label{right:auto;left:4vw;bottom:calc(12px + env(safe-area-inset-bottom));font-size:11px;line-height:19px;max-width:68vw}
-  #tracking canvas.tracking-input,#tracking.expanded video{bottom:calc(58px + env(safe-area-inset-bottom))}
+  .hand-frame{bottom:calc(58px + env(safe-area-inset-bottom))}
 }
 @media(max-width:560px) and (orientation:portrait){
   h1{font-size:clamp(24px,7.1vw,35px);margin-top:18px}
@@ -180,7 +213,7 @@ nav{z-index:5}
   .hint,summary{font-size:clamp(12px,.92vw,15px)}
   summary{padding:9px 17px;background:#08182699}
   #gesture-label{right:4.7vw;bottom:calc(4.6vh + 49px);font-size:13px}
-  #tracking canvas.tracking-input,#tracking.expanded video{right:4.7vw;bottom:calc(4.6vh + 91px)}
+  .hand-frame{right:4.7vw;bottom:calc(4.6vh + 91px)}
 }
 @media(max-width:900px){.hint{gap:11px}.hint svg{width:14px;height:14px}}
 @media(max-width:680px){.hint svg,#star-button{display:none}.hint{padding:8px;background:#0a1723cf;gap:7px}.hint span{font-size:11px}}

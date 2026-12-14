@@ -53,6 +53,51 @@ export function createTracker(root, hand, onStatus) {
   const ctx = canvas.getContext('2d'),
     cursor = root.querySelector('.hand-cursor');
   const gate = createHandPresence();
+  const frame = root.querySelector('.hand-frame');
+  let lastLandmarks = 0;
+  function sizeFrame() {
+    if (!video.srcObject || !video.videoWidth || !video.videoHeight) return;
+    const width = video.videoWidth,
+      height = video.videoHeight;
+    frame.style.setProperty('--video-aspect', String(width / height));
+    canvas.width = width;
+    canvas.height = height;
+    frame.hidden = false;
+  }
+  video.addEventListener('resize', sizeFrame);
+
+  function showEdges(points) {
+    const now = performance.now();
+    const previous = frame.dataset.edge || '';
+    let next = '';
+    if (points) {
+      lastLandmarks = now;
+      // Use all 21 landmarks in the original input, after undoing any detector padding.
+      // The mirrored preview puts x=1 on the left.
+      let left = 1,
+        right = 1,
+        top = 1,
+        bottom = 1;
+      for (const p of points) {
+        left = Math.min(left, 1 - p.x);
+        right = Math.min(right, p.x);
+        top = Math.min(top, p.y);
+        bottom = Math.min(bottom, 1 - p.y);
+      }
+      // Separate enter and release thresholds prevent flicker at the boundary.
+      const near = (edge, gap) => gap < (previous.includes(edge) ? 0.13 : 0.09);
+      const sides = [];
+      if (near('left', left)) sides.push('left');
+      if (near('right', right)) sides.push('right');
+      if (near('top', top)) sides.push('top');
+      if (near('bottom', bottom)) sides.push('bottom');
+      next = sides.join(' ');
+    } else if (session && !document.hidden && now - lastLandmarks < 420) {
+      // Leave the direction visible briefly if a fingertip goes out of frame.
+      return;
+    }
+    if (previous !== next) frame.dataset.edge = next;
+  }
   let session = null;
   // The lite palm detector sometimes misses a hand that fills the camera.
   // Try a wider field on a fresh frame, with no second inference in that frame.
@@ -84,8 +129,11 @@ export function createTracker(root, hand, onStatus) {
       cursor.style.top = value.y * 100 + '%';
       cursor.dataset.pinch = String(value.gesture === 'pinch');
     }
+    const drawable =
+      points?.length === 21 && points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+    showEdges(drawable ? points : null);
     if (!ctx) return;
-    if (!points || !value.present) {
+    if (!drawable) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
     }
@@ -96,7 +144,7 @@ export function createTracker(root, hand, onStatus) {
       canvas.height = h;
     }
     ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = '#b9e9d9';
+    ctx.strokeStyle = value.present ? '#b9e9d9' : '#aac5c3';
     ctx.lineWidth = 3;
     ctx.beginPath();
     for (const [a, b] of bones) {
@@ -123,6 +171,8 @@ export function createTracker(root, hand, onStatus) {
       if (!s.busy) closeModel(s);
     }
     video.srcObject = null;
+    frame.hidden = true;
+    lastLandmarks = 0;
     display(gate.reset());
   }
   function closeModel(s) {
@@ -159,6 +209,7 @@ export function createTracker(root, hand, onStatus) {
       s.timeout = setTimeout(() => fail(s, 'error'), 90000);
       await Promise.all([loadHands(), video.play()]);
       if (session !== s) return;
+      sizeFrame();
       for (let attempt = 0; attempt < 2; attempt++) {
         const model = (s.model = new window.Hands({ locateFile: asset }));
         model.setOptions({
@@ -228,6 +279,7 @@ export function createTracker(root, hand, onStatus) {
       }
       s.watch = setInterval(() => {
         if (s.lastResult && performance.now() - s.lastResult > 200) {
+          lastLandmarks = -Infinity;
           s.lastResult = 0;
           display(gate.reset());
         }

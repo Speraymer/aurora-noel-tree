@@ -1,6 +1,6 @@
 import { createSceneAudio } from './assets/scene-audio.js';
 import { song, photos } from './song.js?template=2';
-import { createTracker } from './assets/camera.js';
+import { createTracker } from './assets/camera.js?viewfinder1';
 import { createWorld } from './assets/scene-C8jJEz2G.js';
 const byId = (id) => document.getElementById(id);
 const makeFrames = (sources = []) =>
