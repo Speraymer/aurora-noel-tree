@@ -4252,6 +4252,7 @@ const o=new te(n,new _e({uniforms:{image:{value:a}},vertexShader:Yl,fragmentShad
   uniform float garland;
   uniform float focus;
   uniform float launch;
+  uniform float starlight;
   attribute vec3 drift;
   attribute vec3 color;
   attribute float seed;
@@ -4286,6 +4287,14 @@ const o=new te(n,new _e({uniforms:{image:{value:a}},vertexShader:Yl,fragmentShad
     float ribbonWave=exp(-waveOffset*waveOffset/.004);
     vColor*=1.+ribbonWave*(1.3+garland);
     vColor*=1.-focus*.45;
+    if(starlight>=0.){
+      float depth=(8.3-position.y)/14.;
+      float arrival=depth*.60+.032*seed;
+      float age=starlight-arrival;
+      float glow=smoothstep(-.06,.045,age)*(1.-smoothstep(.045,.30,age));
+      vColor+=vec3(1.0,.54,.18)*glow*(.27+.82*seed+.36*garland);
+      vColor*=1.+.5*glow;
+    }
     vKind=kind;
     vec4 mv=modelViewMatrix*vec4(p,1.);
     float sparkSize=size+vBurst*(.55+2.6*seed*seed+travelling*2.1);
@@ -4318,7 +4327,7 @@ const o=new te(n,new _e({uniforms:{image:{value:a}},vertexShader:Yl,fragmentShad
     gl_FragColor=vec4(vColor+core*mix(vec3(.52,.45,.36),vColor*.38,vBurst),brightness);
     #include <colorspace_fragment>
   }
-`;function yo(i,t=!1){const e=new de;for(const[a,o]of[["position",3],["drift",3],["color",3],["seed",1],["size",1],["kind",1]])e.setAttribute(a,new jt(i.flatMap(l=>l[a]),o));const n={time:{value:0},spread:{value:0},floating:{value:0},burstWidth:{value:1},pixels:{value:1},audio:{value:0},focus:{value:0},launch:{value:-2},garland:{value:t?1:0}},s=new _e({uniforms:n,vertexShader:Hx,fragmentShader:Wx,transparent:!0,blending:Qs,depthWrite:!1,toneMapped:!1}),r=new Ac(e,s);return r.frustumCulled=!1,r}// A light always travels from the branch where it was sampled. Endpoints
+`;function yo(i,t=!1){const e=new de;for(const[a,o]of[["position",3],["drift",3],["color",3],["seed",1],["size",1],["kind",1]])e.setAttribute(a,new jt(i.flatMap(l=>l[a]),o));const n={time:{value:0},spread:{value:0},floating:{value:0},burstWidth:{value:1},pixels:{value:1},audio:{value:0},focus:{value:0},launch:{value:-2},starlight:{value:-1},garland:{value:t?1:0}},s=new _e({uniforms:n,vertexShader:Hx,fragmentShader:Wx,transparent:!0,blending:Qs,depthWrite:!1,toneMapped:!1}),r=new Ac(e,s);return r.frustumCulled=!1,r}// A light always travels from the branch where it was sampled. Endpoints
 // are deterministic, so releasing or reversing midway retraces its path.
 function treeDrift(x,y,z,seed) {
   const angle=Math.atan2(z,x), height=(y-dn)/ps;
@@ -4382,222 +4391,675 @@ function appendRoseDust(lights, count) {
 function qx(i){const t=new De,e=An(36093);function n(x,g=0){const m=.088+.876*x,p=x*Tn*7.15,E=x*Tn*35,M=fr(m)*1.025+.095+Math.cos(p*2+.8)*.07+Math.cos(E)*g,T=dn+ps*m+Math.sin(p*2+.9)*.115+Math.sin(E)*g;return new D(Math.cos(p)*M,T,Math.sin(p)*M)}const s=x=>new Rc(Array.from({length:420},(g,m)=>n(m/419,x))),r=s(.034),a=s(-.034),o=new Ye({color:"#f3ad56",metalness:.64,roughness:.31,emissive:"#ffad48",emissiveIntensity:.79}),l=new Ye({color:"#dbad72",metalness:.67,roughness:.34,emissive:"#ffd89e",emissiveIntensity:.4}),c=i?490:720;t.add(jl(r,.019,o,c,5),jl(a,.012,l,c,5));const h=[],u=["#ffc774","#ffdf9e","#fff0c6","#ff9295","#83ead7"].map(Re),d=i?218:326;for(let x=0;x<d;x++){const g=x/(d-1),m=(x%3===0?a:r).getPointAt(g),p=x%11===4||x%11===8,E=x%23===0,M=u[E?2:p?x%2?3:4:x%3===0?1:0];const radialSeed=e();h.push({position:m.toArray(),drift:treeDrift(m.x,m.y,m.z,radialSeed),color:M.clone().multiplyScalar(E?1.78:1.39).toArray(),seed:e(),size:E?21:p?11.6:8.1+e()*3.8,kind:E?.85:p?.1:0})}const f=yo(h,!0);return t.add(f),{group:t,points:f}}function Yx(){const i=new De;i.position.y=dn+ps+.57;const t=new de,e=[],n=[],s=Re("#ffb453").multiplyScalar(1.52),r=Re("#fff0bf").multiplyScalar(2.8),a=[0,0,.29],o=[0,0,-.29],l=Array.from({length:10},(f,x)=>{const g=Math.PI/2+x*Tn/10,m=x%2?.425:.985;return[Math.cos(g)*m,Math.sin(g)*m,0]});for(let f=0;f<10;f++){const x=l[f],g=l[(f+1)%10];e.push(...a,...x,...g,...o,...g,...x);const m=f%2?s:r;n.push(...m.toArray(),...r.toArray(),...s.toArray(),...m.toArray(),...s.toArray(),...r.toArray())}t.setAttribute("position",new jt(e,3)),t.setAttribute("color",new jt(n,3)),t.computeVertexNormals();const c=new Ye({color:"#ffd48c",vertexColors:!0,emissive:"#ff9d47",emissiveIntensity:.59,metalness:.48,roughness:.24,side:ke}),h=new te(t,c),u=yo([{position:[0,0,.05],drift:[0,0,0],color:Re("#ffc77d").multiplyScalar(.86).toArray(),seed:.4,size:104,kind:.74}]),d=new Gc("#ffc179",13,12,2);return i.add(h,u,d),{group:i,mesh:h,glow:u,lamp:d}}function Zn(i,t,e){const n=new Ec(i,t,e);return n.instanceMatrix.setUsage(zh),n.frustumCulled=!1,n}function Kn(i,t,e,n,s,r,a,o,l=0,c=0,h=0){an.position.set(e,n,s),an.rotation.set(l,c,h),an.scale.set(r,a,o),an.updateMatrix(),i.setMatrixAt(t,an.matrix)}function Jl(i,t,e){const n=Kc(t);n.y=Math.max(dn+.3,n.y);const s=new D(t()-.5,t()-.5,t()-.5).normalize();return{home:i,target:n,axis:s,spin:(.55+t()*1.9)*(t()<.5?-1:1),lift:e}}function $l(i,t){const e=i.map(([u,d=1])=>({mesh:u,stride:d,home:u.instanceMatrix.array.slice()})),n=new ee,s=new ee,r=new D,a=new D,o=new tn;let l=0,c=1,h=0;return(u,d,f)=>{if(!(d===l&&f===c&&u===h)){if(d===0){if(l!==0)for(const{mesh:x,home:g}of e)x.instanceMatrix.array.set(g),x.instanceMatrix.needsUpdate=!0}else{const x=Math.sin(d*Math.PI);for(let g=0;g<u;g++){const{home:m,target:p,axis:E,spin:M,lift:T}=t[g];r.set(yn.lerp(m.x,p.x*f,d),yn.lerp(m.y,p.y,d)+x*T,yn.lerp(m.z,p.z*f,d)),o.setFromAxisAngle(E,M*d),a.copy(m).applyQuaternion(o),n.makeRotationFromQuaternion(o).setPosition(r.sub(a));for(const{mesh:R,stride:A,home:C}of e)for(let L=0;L<A;L++){const b=g*A+L;s.fromArray(C,b*16).premultiply(n),R.setMatrixAt(b,s)}}for(const{mesh:g}of e)g.instanceMatrix.needsUpdate=!0}l=d,c=f,h=u}}}function Zx(i){const t=An(69917),e=An(86147),n=new De,s=new De,r=new Ha({metalness:.74,roughness:.22,clearcoat:.8,clearcoatRoughness:.13,envMapIntensity:1.25}),a=new Ye({color:"#f7bb64",metalness:.79,roughness:.29,envMapIntensity:1.22}),o=new Ye({roughness:.48,metalness:.37,envMapIntensity:.95}),l=new Ye({roughness:.34,metalness:.52,envMapIntensity:1.15}),c=Zn(new ds(.49,.55,.38,9),a,600),h=Zn(new xo(1,i?9:14,i?7:10),r,600),u=Zn(new ar(1.005,.026,5,14),a,600),d=Zn(new un(1,1,1),o,600),f=Zn(new un(1,1,1),l,600),x=Zn(new un(1,1,1),l,600),g=Zn(new ar(.26,.085,6,10),l,1200),m=[],p=[],E=[],M=[];for(let C=0;C<600;C++){const L=.112+Math.pow(t(),1.14)*.79,b=t()*Tn,v=fr(L)*(.86+t()*.16),P=(C<30?.17:.08)+Math.pow(t(),1.7)*(C<30?.2:.16),[I,N,z]=[Math.cos(b)*v,dn+ps*L,Math.sin(b)*v];Kn(h,C,I,N,z,P,P*(.92+t()*.15),P),Kn(c,C,I,N+P*.97,z,P,P,P),Kn(u,C,I,N,z,P,P,P,Math.PI*.5,0,t()*.25),m.push(t()),E.push(Jl(new D(I,N,z),e,.53));
 const drift=treeDrift(I,N,z,m[C]);E[C].target.set(I+drift[0],N+drift[1],z+drift[2]);const k=C%5,V=k*Tn/5+.18+(t()-.5)*(.36+C%4*.055),J=3.45+Math.pow(t(),.81)*(2.25+k%3*.44),G=Math.cos(V)*J,Z=Math.sin(V)*J,$=C<13?.49+t()*.56:.20+t()*.38,st=$*(.47+t()*.62),Tt=dn-.41+st*.5+(C%27===0&&C>12?.29:0),Lt=t()*Tn;Kn(d,C,G,Tt,Z,$,st,$,0,Lt),Kn(f,C,G,Tt,Z,$*.17,st*1.017,$*1.014,0,Lt),Kn(x,C,G,Tt,Z,$*1.014,st*1.019,$*.14,0,Lt);for(let At=0;At<2;At++){const Bt=At?1:-1;Kn(g,C*2+At,G+Math.cos(Lt)*Bt*$*.13,Tt+st*.57,Z-Math.sin(Lt)*Bt*$*.13,$*.66,$*.44,$*.6,Math.PI*.44,0,Bt*.26)}p.push(t()),M.push(Jl(new D(G,Tt,Z),e,1.8))}n.add(d,f,x,g),s.add(h,c,u);const T=$l([[h],[c],[u]],E),R=$l([[d],[f],[x],[g,2]],M);function A(C){const L=Re(C.bellColor),b=Re("#a22642"),v=Re("#edf0d7"),P=Re("#387e84"),I=Re(C.box1),N=Re(C.box2),z=Re("#f6c979"),k=Re("#e5eee0");for(let V=0;V<C.bells;V++){const J=m[V];h.setColorAt(V,J<.42?L:J<.68?b:J<.84?v:P)}for(let V=0;V<C.boxes;V++){const J=p[V],G=J>.86?k:J>.49?N:I;d.setColorAt(V,G),f.setColorAt(V,J>.86?I:z),x.setColorAt(V,J>.86?I:z),g.setColorAt(V*2,J>.86?I:z),g.setColorAt(V*2+1,J>.86?I:z)}h.count=c.count=C.bells,u.count=C.bells,d.count=f.count=x.count=C.boxes,g.count=C.boxes*2;for(const V of[h,d,f,x,g])V.instanceColor&&(V.instanceColor.needsUpdate=!0)}return{boxes:n,baubles:s,update:A,frame(C,L){T(h.count,yn.smoothstep(C,.16,1.),L),R(d.count,Math.sin(C*Math.PI)*.032,1.)}}}
 // Only the rose-dust range can be picked. Store exact branch positions for release.
+
 function createDustGrab(points, first, count) {
-  const pos=points.geometry.getAttribute("position");
-  const selected=new Map();
-  const lastCentre=new D(), travel=new D(), force=new D();
-  let anchored=false, speed=0, pathLength=0;
-  const projection=new D(), target=new D(), current=new D(), matrix=points.matrixWorld.clone();
-  let held=false, retry=0, depth=0;
-  function pick(camera,x,y,width,height) {
-    const near=[], radius=Math.min(48,Math.max(26,width*.035));
-    points.updateWorldMatrix(true,false);
-    camera.updateWorldMatrix(true,false);
-    matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(points.matrixWorld);
-    for (let id=first;id<first+count;id++) {
-      if(selected.has(id))continue;
-      projection.fromBufferAttribute(pos,id).applyMatrix4(matrix);
-      const dx=(projection.x-x)*width/2, dy=(projection.y-y)*height/2;
-      const dist=dx*dx+dy*dy;
-      if(dist<radius*radius && Math.abs(projection.z)<1)near.push({id,dist,z:projection.z});
+  const pos = points.geometry.getAttribute('position');
+  const selected = new Map();
+  const lastCentre = new D(),
+    travel = new D(),
+    force = new D();
+  let anchored = false,
+    speed = 0,
+    pathLength = 0;
+  const projection = new D(),
+    target = new D(),
+    current = new D(),
+    matrix = points.matrixWorld.clone();
+  let held = false,
+    retry = 0,
+    depth = 0;
+  function pick(camera, x, y, width, height) {
+    const near = [],
+      radius = Math.min(48, Math.max(26, width * 0.035));
+    points.updateWorldMatrix(true, false);
+    camera.updateWorldMatrix(true, false);
+    matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(points.matrixWorld);
+    for (let id = first; id < first + count; id++) {
+      if (selected.has(id)) continue;
+      projection.fromBufferAttribute(pos, id).applyMatrix4(matrix);
+      const dx = ((projection.x - x) * width) / 2,
+        dy = ((projection.y - y) * height) / 2;
+      const dist = dx * dx + dy * dy;
+      if (dist < radius * radius && Math.abs(projection.z) < 1) near.push({ id, dist, z: projection.z });
     }
-    if(!near.length)return false;
-    near.sort((a,b)=>a.z-b.z);
-    const front=near.slice(0,Math.max(24,Math.ceil(near.length*.5))).sort((a,b)=>a.dist-b.dist).slice(0,80);
-    depth=front[0].z; anchored=false;speed=0;pathLength=0;
-    for(const {id} of front) {
-      const home=new D().fromBufferAttribute(pos,id);
-      const phase=id*2.39996, edge=(id%37)/36;
-      const direction=new D(Math.cos(phase), Math.sin(phase*1.71), Math.sin(phase)).normalize();
-      selected.set(id,{home,held:true,phase,edge,direction,velocity:new D(),freeTime:0,
-        shedAt:edge>.64 ? .65+(1-edge)*9 : Infinity});
+    if (!near.length) return false;
+    near.sort((a, b) => a.z - b.z);
+    const front = near
+      .slice(0, Math.max(24, Math.ceil(near.length * 0.5)))
+      .sort((a, b) => a.dist - b.dist)
+      .slice(0, 80);
+    depth = front[0].z;
+    anchored = false;
+    speed = 0;
+    pathLength = 0;
+    for (const { id } of front) {
+      const home = new D().fromBufferAttribute(pos, id);
+      const phase = id * 2.39996,
+        edge = (id % 37) / 36;
+      const direction = new D(Math.cos(phase), Math.sin(phase * 1.71), Math.sin(phase)).normalize();
+      selected.set(id, {
+        home,
+        held: true,
+        phase,
+        edge,
+        direction,
+        velocity: new D(),
+        freeTime: 0,
+        shedAt: edge > 0.64 ? 0.65 + (1 - edge) * 9 : Infinity,
+      });
     }
     return true;
   }
-  return function update(camera,hand,enabled,width,height,dt,time) {
-    const x=2*hand.x-1,y=1-2*hand.y;
-    if(enabled && !held && (retry-=dt)<=0){
-      held=pick(camera,x,y,width,height);retry=.14;
+  return function update(camera, hand, enabled, width, height, dt, time) {
+    const x = 2 * hand.x - 1,
+      y = 1 - 2 * hand.y;
+    if (enabled && !held && (retry -= dt) <= 0) {
+      held = pick(camera, x, y, width, height);
+      retry = 0.065;
     }
-    if(!enabled){held=false;retry=0;for(const p of selected.values())p.held=false;}
-    if(!selected.size)return 0;
-    points.updateWorldMatrix(true,false);
-    const centre=projection;
-    if(held){
-      points.worldToLocal(centre.set(x,y,depth).unproject(camera));
-      if(!anchored){lastCentre.copy(centre);anchored=true;}
-      travel.subVectors(centre,lastCentre);
-      const distance=travel.length();
-      speed+=(Math.min(18,distance/Math.max(.001,dt))-speed)*(1-Math.exp(-dt*9));
-      pathLength+=distance;
+    if (!enabled) {
+      held = false;
+      retry = 0;
+      for (const p of selected.values()) p.held = false;
+    }
+    if (!selected.size) return 0;
+    points.updateWorldMatrix(true, false);
+    const centre = projection;
+    if (held) {
+      points.worldToLocal(centre.set(x, y, depth).unproject(camera));
+      if (!anchored) {
+        lastCentre.copy(centre);
+        anchored = true;
+      }
+      travel.subVectors(centre, lastCentre);
+      const distance = travel.length();
+      const decay = Math.exp(-dt * 9);
+      speed = Math.min(18, speed * decay + (distance * (1 - decay)) / Math.max(0.001, dt));
+      pathLength += distance;
       lastCentre.copy(centre);
     }
-    let grabbed=0;
-    const steps=Math.max(1,Math.ceil(dt*90)), h=dt/steps;
-    for(const [id,grain] of selected){
-      current.fromBufferAttribute(pos,id);
-      const v=grain.velocity;
-      if(grain.held && speed>1.8 && pathLength>grain.shedAt){
-        grain.held=false;
-        grain.freeTime=.6+.6*grain.edge;
-        v.addScaledVector(grain.direction,.6+.16*speed);
+    let grabbed = 0;
+    const steps = Math.max(1, Math.ceil(dt * 90)),
+      h = dt / steps;
+    for (const [id, grain] of selected) {
+      current.fromBufferAttribute(pos, id);
+      const v = grain.velocity;
+      if (grain.held && speed > 1.8 && pathLength > grain.shedAt) {
+        grain.held = false;
+        grain.freeTime = 0.6 + 0.6 * grain.edge;
+        v.addScaledVector(grain.direction, 0.6 + 0.16 * speed);
       }
-      if(grain.held){
+      if (grain.held) {
         grabbed++;
-        target.copy(centre).addScaledVector(grain.direction,.09+grain.edge*(.30+.075*speed));
+        target.copy(centre).addScaledVector(grain.direction, 0.09 + grain.edge * (0.3 + 0.075 * speed));
       }
-      for(let j=0;j<steps;j++){
-        if(grain.freeTime>0){
+      for (let j = 0; j < steps; j++) {
+        if (grain.freeTime > 0) {
           // Detached grains retain their incoming velocity, drift sideways, and settle.
-          grain.freeTime-=h;
-          v.multiplyScalar(Math.exp(-1.7*h));
-          v.x+=Math.sin(grain.phase+time*1.4)*.65*h;
-          v.y-=.46*h;
-        }else{
-          const stiffness=grain.held ? 145-110*grain.edge : 6;
-          const damping=grain.held ? 1.48 : 1.95;
-          force.subVectors(grain.held?target:grain.home,current);
-          v.addScaledVector(force,stiffness*h).multiplyScalar(Math.exp(-damping*Math.sqrt(stiffness)*h));
+          grain.freeTime -= h;
+          v.multiplyScalar(Math.exp(-1.7 * h));
+          v.x += Math.sin(grain.phase + time * 1.4) * 0.65 * h;
+          v.y -= 0.46 * h;
+        } else {
+          const stiffness = grain.held ? 276 - 202 * grain.edge : 6;
+          const damping = grain.held ? 1.48 : 1.95;
+          force.subVectors(grain.held ? target : grain.home, current);
+          v.addScaledVector(force, stiffness * h).multiplyScalar(
+            Math.exp(-damping * Math.sqrt(stiffness) * h),
+          );
         }
-        current.addScaledVector(v,h);
+        current.addScaledVector(v, h);
       }
-      if(!grain.held && grain.freeTime<=0 && current.distanceToSquared(grain.home)<.00015 && v.lengthSq()<.0025){
-        current.copy(grain.home);selected.delete(id);
+      if (
+        !grain.held &&
+        grain.freeTime <= 0 &&
+        current.distanceToSquared(grain.home) < 0.00015 &&
+        v.lengthSq() < 0.0025
+      ) {
+        current.copy(grain.home);
+        selected.delete(id);
       }
-      pos.setXYZ(id,current.x,current.y,current.z);
+      pos.setXYZ(id, current.x, current.y, current.z);
     }
-    pos.needsUpdate=true;
+    pos.needsUpdate = true;
     return grabbed;
   };
 }
-function Kx(i,t){const e=new De,n=new De,s=Gx(i),r=new Ye({vertexColors:!0,roughness:.88,side:ke,envMapIntensity:.72}),a=new Ye({color:"#433327",roughness:.93}),o=a.clone();const c=new De;c.add(new te(s.branches,o),new te(s.needles,r));const h=new te(new ds(.13,.28,2.55,9),a);h.position.y=dn+.68,n.add(h,c);const u=qx(i),d=Yx(),f=Zx(i);n.add(u.group,d.group,f.baubles,f.boxes),e.add(n);
-let x,g,grab;function m(p){(!g||["particles","primary","accent"].some(E=>g[E]!==p[E]))&&(x&&(e.remove(x),x.traverse(part=>{part.geometry?.dispose();part.material?.dispose();})),x=yo(Xx(p.particles,p,s.needles)),e.add(x),grab=createDustGrab(x,p.particles,Math.round(p.particles*1.7))),(!g||["boxes","bells","box1","box2","bellColor"].some(E=>g[E]!==p[E]))&&f.update(p),g={...p}}return m(t),{root:e,update:m,moveDust:(...args)=>grab(...args),frame({time:p,dt:E,spread:M,burstWidth:T,floating:R,audio:A,pixels:C,spin:L,focus:pictureLight}){L!==!1&&R<.05&&(e.rotation.y+=E*.12),n.visible=R<.98;const b=Math.max(.001,1-R);n.scale.setScalar(b),n.position.y=(1-b)*-.45,n.visible&&f.frame(M,T),d.mesh.rotation.y=(L===!1?.07:Math.sin(p*.44)*.23)-e.rotation.y,d.mesh.rotation.z=L===!1?.04:Math.sin(p*.61)*.085,d.group.scale.setScalar(1+A*.19),d.lamp.intensity=3+A*12;for(const I of[x,u.points,d.glow]){const N=I.material.uniforms;N.time.value=p,N.pixels.value=C,N.audio.value=A,N.focus.value=pictureLight}for(const field of [x,u.points]) {
-  const uniforms=field.material.uniforms;
-  uniforms.spread.value=M;uniforms.burstWidth.value=T;
-  uniforms.launch.value=M>.002 && M<.55 ? M : -2;
-}x.material.uniforms.floating.value=R;}}}const jc=Math.PI*2;function Ql(i,t,e,n){const s=t/2,r=e/2;return i.moveTo(-s+n,-r),i.lineTo(s-n,-r),i.quadraticCurveTo(s,-r,s,-r+n),i.lineTo(s,r-n),i.quadraticCurveTo(s,r,s-n,r),i.lineTo(-s+n,r),i.quadraticCurveTo(-s,r,-s,r-n),i.lineTo(-s,-r+n),i.quadraticCurveTo(-s,-r,-s+n,-r),i}function tc(i,t,e,n,s,r){const a=Ql(new Fc,i,t,.044);a.holes.push(Ql(new Va,e,e,.024));const o=new po(a,{depth:n,bevelEnabled:!0,bevelSegments:2,bevelSize:s,bevelThickness:s,curveSegments:4});return o.translate(0,0,r),o}function jx(i){const t=new or(i),e=new cr;e.background=new Wt("#0a111c");const n=(r,a,o,l,c)=>{const h=new te(new zn(r,a),new ti({color:new Wt(l).multiplyScalar(c),side:ke}));h.position.set(...o),h.lookAt(0,0,0),e.add(h)};n(7.2,3.4,[-4.6,2.7,5.4],"#fff2d8",5.4),n(4.4,5.6,[5.1,.9,4.4],"#cfe2ff",2.1),n(.62,7.4,[-1.1,3.4,-4.9],"#ffffff",9),n(.34,6.2,[3.6,-1.4,-3.8],"#ffe4b4",6.5),n(6.4,1.1,[0,-3.9,2.7],"#ffd6a1",2.8);const s=t.fromScene(e,.015).texture;return e.traverse(r=>{var a,o;(a=r.geometry)==null||a.dispose(),(o=r.material)==null||o.dispose()}),t.dispose(),s}function Jx(){const i=document.createElement("canvas");i.width=i.height=512;const t=i.getContext("2d");t.fillStyle="#8f8f8f",t.fillRect(0,0,512,512);for(let n=0;n<12e3;n++){const s=95+Math.floor(Math.random()*110);t.fillStyle=`rgba(${s},${s},${s},.22)`,t.fillRect(0,Math.random()*512,512,1)}const e=new ho(i);return e.wrapS=e.wrapT=tr,e.repeat.set(2,2),e}function $x(i,t){const e=tc(1.34,1.34,1.182,.102,.025,-.052),n=tc(1.208,1.208,1.154,.02,.008,.054),s=new un(1.196,1.196,.087),r=new zn(1.159,1.159),a=new Ha({color:"#e7bd82",metalness:1,roughness:.33,roughnessMap:t,envMap:i,envMapIntensity:1.05,clearcoat:.65,clearcoatRoughness:.07}),o=new Ha({color:"#fff0c8",metalness:1,roughness:.25,envMap:i,envMapIntensity:1.35}),l=new Ye({color:"#292e34",metalness:.92,roughness:.3,envMap:i,envMapIntensity:1.7}),c=[];for(let d=0;d<6;d++){const f=d*jc/6+Math.PI/2,x=Math.cos(f),g=Math.sin(f);c.push(0,0,-.046,x*.135,g*.135,-.046),c.push(x*.086,g*.086,-.046,x*.114-g*.036,g*.114+x*.036,-.046),c.push(x*.086,g*.086,-.046,x*.114+g*.036,g*.114-x*.036,-.046)}const h=new de;h.setAttribute("position",new jt(c,3));const u=new Tc({color:"#ad9471",transparent:!0,opacity:.75});return{make(){const d=new De,f=new te(s,l),x=new te(r,new ti({color:"#b5ac95",toneMapped:!1,fog:!1}));return x.position.z=.053,d.add(new te(e,a),new te(n,o),f,new Lu(h,u),x),{pivot:d,box:f,art:x}},dispose(){for(const d of[e,n,s,r,h,a,o,l,u,t,i])d.dispose()}}}function Qx(i,t){const e=new De,n=new Map,s=new Ef,r=new it,a=new it,o=new it,l=new D,c=new D,h=new tn,u=new tn,d=new tn,f=new D(0,1,0),x=jx(t),g=t.capabilities.getMaxAnisotropy(),m=$x(x,Jx()),p=new _f,E=[];let M=[],T=null,R=null,A=null,C=null,L=!1,b=null,v=null,P=0,I=0,N=0;function z(G){var $;const Z=new Set(G.map(st=>st.id));for(const[st,Tt]of n)Z.has(st)||(e.remove(Tt.group),($=Tt.art.material.map)==null||$.dispose(),Tt.art.material.dispose(),n.delete(st));for(const st of G){if(n.has(st.id))continue;const Tt=N++,Lt=[-1.07,1.05,-2.25,2.36][Tt%4],At=7.45,Bt=new D(Math.sin(Lt)*At,[1.7,-.75,-2.25,2.7][Tt%4],Math.cos(Lt)*At),q=new De;q.position.copy(Bt),q.scale.setScalar(.87);const j=m.make();j.box.userData.id=st.id,q.add(j.pivot),e.add(q);const ht={...j,group:q,home:Bt,index:Tt,angle:Lt,id:st.id,flipTime:1};n.set(st.id,ht),st.url&&p.load(st.url,_t=>{if(n.get(st.id)!==ht){_t.dispose();return}_t.colorSpace=Pe,_t.anisotropy=g;const vt=_t.image.width/_t.image.height;vt>1?(_t.repeat.x=1/vt,_t.offset.x=(1-_t.repeat.x)/2):vt>0&&(_t.repeat.y=vt,_t.offset.y=(1-vt)/2),ht.art.material.color.set("#ffffff"),ht.art.material.map=_t,ht.art.material.needsUpdate=!0},void 0,()=>{})}M=[...n.values()].map(st=>st.box),n.has(A)||(A=null),n.has(T)||(T=null),n.has(R)||(R=null),n.has(b)||(b=null),n.has(C)||(C=null)}function k(G,Z,$){var st;return e.updateWorldMatrix(!0,!0),s.setFromCamera(r.set(Z,$),G),E.length=0,s.intersectObjects(M,!1,E),((st=E[0])==null?void 0:st.object.userData.id)??null}const hitCentre = new D();
-function nearbyPhoto(camera,x,y,padding) {
-  const exact=k(camera,x,y);
-  if(exact)return exact;
-  const width=t.domElement.clientWidth,height=t.domElement.clientHeight;
-  let nearest=null,best=Infinity;
-  for(const frame of n.values()){
-    frame.group.getWorldPosition(hitCentre);
-    const depth=-camera.worldToLocal(hitCentre).z;
-    if(depth<=camera.near)continue;
-    hitCentre.applyMatrix4(camera.projectionMatrix);
-    const dx=(hitCentre.x-x)*width/2,dy=(hitCentre.y-y)*height/2;
-    const half=.67*frame.group.scale.x*camera.projectionMatrix.elements[5]*height/(2*depth);
-    const distance=Math.hypot(Math.max(0,Math.abs(dx)-half),Math.max(0,Math.abs(dy)-half));
-    const score=dx*dx+dy*dy;
-    if(distance<=padding && score<best){nearest=frame.id;best=score;}
+function Kx(i, t) {
+  const e = new De(),
+    n = new De(),
+    s = Gx(i),
+    r = new Ye({ vertexColors: !0, roughness: 0.88, side: ke, envMapIntensity: 0.72 }),
+    a = new Ye({ color: '#433327', roughness: 0.93 }),
+    o = a.clone();
+  const c = new De();
+  c.add(new te(s.branches, o), new te(s.needles, r));
+  const h = new te(new ds(0.13, 0.28, 2.55, 9), a);
+  ((h.position.y = dn + 0.68), n.add(h, c));
+  const u = qx(i),
+    d = Yx(),
+    f = Zx(i);
+  (n.add(u.group, d.group, f.baubles, f.boxes), e.add(n));
+  let x,
+    g,
+    grab,
+    light = -1;
+  function m(p) {
+    ((!g || ['particles', 'primary', 'accent'].some((E) => g[E] !== p[E])) &&
+      (x &&
+        (e.remove(x),
+        x.traverse((part) => {
+          part.geometry?.dispose();
+          part.material?.dispose();
+        })),
+      (x = yo(Xx(p.particles, p, s.needles))),
+      e.add(x),
+      (grab = createDustGrab(x, p.particles, Math.round(p.particles * 1.7)))),
+      (!g || ['boxes', 'bells', 'box1', 'box2', 'bellColor'].some((E) => g[E] !== p[E])) && f.update(p),
+      (g = { ...p }));
   }
-  return nearest;
+  return (
+    m(t),
+    {
+      root: e,
+      update: m,
+      star: d.group,
+      shine() {
+        light = 0;
+      },
+      moveDust: (...args) => grab(...args),
+      frame({
+        time: p,
+        dt: E,
+        spread: M,
+        burstWidth: T,
+        floating: R,
+        audio: A,
+        pixels: C,
+        spin: L,
+        focus: pictureLight,
+      }) {
+        (L !== !1 && R < 0.05 && (e.rotation.y += E * 0.12), (n.visible = R < 0.98));
+        const b = Math.max(0.001, 1 - R);
+        (n.scale.setScalar(b),
+          (n.position.y = (1 - b) * -0.45),
+          n.visible && f.frame(M, T),
+          (d.mesh.rotation.y = (L === !1 ? 0.07 : Math.sin(p * 0.44) * 0.23) - e.rotation.y),
+          (d.mesh.rotation.z = L === !1 ? 0.04 : Math.sin(p * 0.61) * 0.085));
+        if (light >= 0) {
+          light += E / 3.35;
+          if (light > 1) light = -1;
+        }
+        const flare = light < 0 ? 0 : Math.sin(Math.min(1, light * 3.8) * Math.PI);
+        d.group.scale.setScalar(1 + A * 0.19 + flare * 0.2);
+        d.lamp.intensity = 3 + A * 12 + flare * 26;
+        d.mesh.material.emissiveIntensity = 0.59 + flare * 1.35;
+        for (const I of [x, u.points, d.glow]) {
+          const N = I.material.uniforms;
+          ((N.time.value = p),
+            (N.pixels.value = C),
+            (N.audio.value = A),
+            (N.focus.value = pictureLight),
+            (N.starlight.value = light));
+        }
+        for (const field of [x, u.points]) {
+          const uniforms = field.material.uniforms;
+          uniforms.spread.value = M;
+          uniforms.burstWidth.value = T;
+          uniforms.launch.value = M > 0.002 && M < 0.55 ? M : -2;
+        }
+        x.material.uniforms.floating.value = R;
+      },
+    }
+  );
 }
-function V(G,Z,$){const st=nearbyPhoto(G,Z,$,12);return A=st&&st!==A?st:null,!!st}// Keep the frame centre on its original screen ray while pulling it closer.
-const screenAnchor = new D();
-const viewPoint = new D();
-let focusDepth = 0;
-function focusPosition(camera, frame, newlySelected, blend) {
-  if (newlySelected) {
-    frame.group.getWorldPosition(viewPoint);
-    screenAnchor.copy(viewPoint).project(camera);
-    focusDepth = camera.worldToLocal(viewPoint).z;
+const jc = Math.PI * 2;
+function Ql(i, t, e, n) {
+  const s = t / 2,
+    r = e / 2;
+  return (
+    i.moveTo(-s + n, -r),
+    i.lineTo(s - n, -r),
+    i.quadraticCurveTo(s, -r, s, -r + n),
+    i.lineTo(s, r - n),
+    i.quadraticCurveTo(s, r, s - n, r),
+    i.lineTo(-s + n, r),
+    i.quadraticCurveTo(-s, r, -s, r - n),
+    i.lineTo(-s, -r + n),
+    i.quadraticCurveTo(-s, -r, -s + n, -r),
+    i
+  );
+}
+function tc(i, t, e, n, s, r) {
+  const a = Ql(new Fc(), i, t, 0.044);
+  a.holes.push(Ql(new Va(), e, e, 0.024));
+  const o = new po(a, {
+    depth: n,
+    bevelEnabled: !0,
+    bevelSegments: 2,
+    bevelSize: s,
+    bevelThickness: s,
+    curveSegments: 4,
+  });
+  return (o.translate(0, 0, r), o);
+}
+function jx(i) {
+  const t = new or(i),
+    e = new cr();
+  e.background = new Wt('#0a111c');
+  const n = (r, a, o, l, c) => {
+    const h = new te(new zn(r, a), new ti({ color: new Wt(l).multiplyScalar(c), side: ke }));
+    (h.position.set(...o), h.lookAt(0, 0, 0), e.add(h));
+  };
+  (n(7.2, 3.4, [-4.6, 2.7, 5.4], '#fff2d8', 5.4),
+    n(4.4, 5.6, [5.1, 0.9, 4.4], '#cfe2ff', 2.1),
+    n(0.62, 7.4, [-1.1, 3.4, -4.9], '#ffffff', 9),
+    n(0.34, 6.2, [3.6, -1.4, -3.8], '#ffe4b4', 6.5),
+    n(6.4, 1.1, [0, -3.9, 2.7], '#ffd6a1', 2.8));
+  const s = t.fromScene(e, 0.015).texture;
+  return (
+    e.traverse((r) => {
+      var a, o;
+      ((a = r.geometry) == null || a.dispose(), (o = r.material) == null || o.dispose());
+    }),
+    t.dispose(),
+    s
+  );
+}
+function Jx() {
+  const i = document.createElement('canvas');
+  i.width = i.height = 512;
+  const t = i.getContext('2d');
+  ((t.fillStyle = '#8f8f8f'), t.fillRect(0, 0, 512, 512));
+  for (let n = 0; n < 12e3; n++) {
+    const s = 95 + Math.floor(Math.random() * 110);
+    ((t.fillStyle = `rgba(${s},${s},${s},.22)`), t.fillRect(0, Math.random() * 512, 512, 1));
   }
-  const targetDepth=t.domElement.clientWidth<640 ? -7.2 : -5.4;
-  focusDepth += (targetDepth - focusDepth) * blend;
-  // Interpolate depth in camera space. This also respects the off-centre projection.
-  viewPoint.set(0, 0, focusDepth).applyMatrix4(camera.projectionMatrix);
-  const width=t.domElement.clientWidth;
-  const edge=width<640 ? Math.max(.015,1.-.98*camera.projectionMatrix.elements[0]/Math.abs(focusDepth)-.04) : 1.;
-  c.set(yn.clamp(screenAnchor.x,-edge,edge), screenAnchor.y, viewPoint.z).unproject(camera);
-  e.worldToLocal(c);
+  const e = new ho(i);
+  return ((e.wrapS = e.wrapT = tr), e.repeat.set(2, 2), e);
 }
-let handPhoto = null;
-let handCandidate = null;
-let candidateSince = 0;
-let lastInside = 0;
-let lastHand = 0;
-let lastPinch = -Infinity;
-const entryPoint = new it();
-
-function selectWithHand(camera, input, now) {
-  if (!n.has(handPhoto)) handPhoto = null;
-  if(input.hand && !input.active){
-    handCandidate=null;
-    if(now-lastHand>.25)handPhoto=null;
+function $x(i, t) {
+  const e = tc(1.34, 1.34, 1.182, 0.102, 0.025, -0.052),
+    n = tc(1.208, 1.208, 1.154, 0.02, 0.008, 0.054),
+    s = new un(1.196, 1.196, 0.087),
+    r = new zn(1.159, 1.159),
+    a = new Ha({
+      color: '#e7bd82',
+      metalness: 1,
+      roughness: 0.33,
+      roughnessMap: t,
+      envMap: i,
+      envMapIntensity: 1.05,
+      clearcoat: 0.65,
+      clearcoatRoughness: 0.07,
+    }),
+    o = new Ha({ color: '#fff0c8', metalness: 1, roughness: 0.25, envMap: i, envMapIntensity: 1.35 }),
+    l = new Ye({ color: '#292e34', metalness: 0.92, roughness: 0.3, envMap: i, envMapIntensity: 1.7 }),
+    c = [];
+  for (let d = 0; d < 6; d++) {
+    const f = (d * jc) / 6 + Math.PI / 2,
+      x = Math.cos(f),
+      g = Math.sin(f);
+    (c.push(0, 0, -0.046, x * 0.135, g * 0.135, -0.046),
+      c.push(x * 0.086, g * 0.086, -0.046, x * 0.114 - g * 0.036, g * 0.114 + x * 0.036, -0.046),
+      c.push(x * 0.086, g * 0.086, -0.046, x * 0.114 + g * 0.036, g * 0.114 - x * 0.036, -0.046));
+  }
+  const h = new de();
+  h.setAttribute('position', new jt(c, 3));
+  const u = new Tc({ color: '#ad9471', transparent: !0, opacity: 0.75 });
+  return {
+    make() {
+      const d = new De(),
+        f = new te(s, l),
+        x = new te(r, new ti({ color: '#b5ac95', toneMapped: !1, fog: !1 }));
+      return (
+        (x.position.z = 0.053),
+        d.add(new te(e, a), new te(n, o), f, new Lu(h, u), x),
+        { pivot: d, box: f, art: x }
+      );
+    },
+    dispose() {
+      for (const d of [e, n, s, r, h, a, o, l, u, t, i]) d.dispose();
+    },
+  };
+}
+function Qx(i, t) {
+  const e = new De(),
+    n = new Map(),
+    s = new Ef(),
+    r = new it(),
+    a = new it(),
+    o = new it(),
+    l = new D(),
+    c = new D(),
+    h = new tn(),
+    u = new tn(),
+    d = new tn(),
+    f = new D(0, 1, 0),
+    x = jx(t),
+    g = t.capabilities.getMaxAnisotropy(),
+    m = $x(x, Jx()),
+    p = new _f(),
+    E = [];
+  let M = [],
+    T = null,
+    R = null,
+    A = null,
+    C = null,
+    L = !1,
+    b = null,
+    v = null,
+    P = 0,
+    I = 0,
+    N = 0;
+  function z(G) {
+    var $;
+    const Z = new Set(G.map((st) => st.id));
+    for (const [st, Tt] of n)
+      Z.has(st) ||
+        (e.remove(Tt.group),
+        ($ = Tt.art.material.map) == null || $.dispose(),
+        Tt.art.material.dispose(),
+        n.delete(st));
+    for (const st of G) {
+      if (n.has(st.id)) continue;
+      const Tt = N++,
+        Lt = [-1.07, 1.05, -2.25, 2.36][Tt % 4],
+        At = 7.45,
+        Bt = new D(Math.sin(Lt) * At, [1.7, -0.75, -2.25, 2.7][Tt % 4], Math.cos(Lt) * At),
+        q = new De();
+      (q.position.copy(Bt), q.scale.setScalar(0.87));
+      const j = m.make();
+      ((j.box.userData.id = st.id), q.add(j.pivot), e.add(q));
+      const ht = { ...j, group: q, home: Bt, index: Tt, angle: Lt, id: st.id, flipTime: 1 };
+      n.set(st.id, ht);
+      if (st.url) p.load(
+          st.url,
+          (_t) => {
+            if (n.get(st.id) !== ht) {
+              _t.dispose();
+              return;
+            }
+            ((_t.colorSpace = Pe), (_t.anisotropy = g));
+            const vt = _t.image.width / _t.image.height;
+            (vt > 1
+              ? ((_t.repeat.x = 1 / vt), (_t.offset.x = (1 - _t.repeat.x) / 2))
+              : vt > 0 && ((_t.repeat.y = vt), (_t.offset.y = (1 - vt) / 2)),
+              ht.art.material.color.set('#ffffff'),
+              (ht.art.material.map = _t),
+              (ht.art.material.needsUpdate = !0));
+          },
+          void 0,
+          () => {},
+        );
+    }
+    ((M = [...n.values()].map((st) => st.box)),
+      n.has(A) || (A = null),
+      n.has(T) || (T = null),
+      n.has(R) || (R = null),
+      n.has(b) || (b = null),
+      n.has(C) || (C = null));
+  }
+  function k(G, Z, $) {
+    var st;
+    return (
+      e.updateWorldMatrix(!0, !0),
+      s.setFromCamera(r.set(Z, $), G),
+      (E.length = 0),
+      s.intersectObjects(M, !1, E),
+      ((st = E[0]) == null ? void 0 : st.object.userData.id) ?? null
+    );
+  }
+  const hitCentre = new D();
+  function nearbyPhoto(camera, x, y, padding) {
+    const exact = k(camera, x, y);
+    if (exact) return exact;
+    const width = t.domElement.clientWidth,
+      height = t.domElement.clientHeight;
+    let nearest = null,
+      best = Infinity;
+    for (const frame of n.values()) {
+      frame.group.getWorldPosition(hitCentre);
+      const depth = -camera.worldToLocal(hitCentre).z;
+      if (depth <= camera.near) continue;
+      hitCentre.applyMatrix4(camera.projectionMatrix);
+      const dx = ((hitCentre.x - x) * width) / 2,
+        dy = ((hitCentre.y - y) * height) / 2;
+      const half = (0.67 * frame.group.scale.x * camera.projectionMatrix.elements[5] * height) / (2 * depth);
+      const distance = Math.hypot(Math.max(0, Math.abs(dx) - half), Math.max(0, Math.abs(dy) - half));
+      const score = dx * dx + dy * dy;
+      if (distance <= padding && score < best) {
+        nearest = frame.id;
+        best = score;
+      }
+    }
+    return nearest;
+  }
+  function V(G, Z, $) {
+    const st = nearbyPhoto(G, Z, $, 12);
+    return ((A = st && st !== A ? st : null), !!st);
+  } // Keep the frame centre on its original screen ray while pulling it closer.
+  const screenAnchor = new D();
+  const viewPoint = new D();
+  let focusDepth = 0;
+  function focusPosition(camera, frame, newlySelected, blend) {
+    if (newlySelected) {
+      frame.group.getWorldPosition(viewPoint);
+      screenAnchor.copy(viewPoint).project(camera);
+      focusDepth = camera.worldToLocal(viewPoint).z;
+    }
+    const targetDepth = t.domElement.clientWidth < 640 ? -7.2 : -5.4;
+    focusDepth += (targetDepth - focusDepth) * blend;
+    // Interpolate depth in camera space. This also respects the off-centre projection.
+    viewPoint.set(0, 0, focusDepth).applyMatrix4(camera.projectionMatrix);
+    const width = t.domElement.clientWidth;
+    const edge = Math.max(
+      0.015,
+      1 - (0.93 * camera.projectionMatrix.elements[0]) / Math.abs(focusDepth) - 0.035,
+    );
+    const edgeY = Math.max(
+      0.015,
+      1 - (0.93 * camera.projectionMatrix.elements[5]) / Math.abs(focusDepth) - 0.05,
+    );
+    c.set(
+      yn.clamp(screenAnchor.x, -edge, edge),
+      yn.clamp(screenAnchor.y, -edgeY, edgeY),
+      viewPoint.z,
+    ).unproject(camera);
+    e.worldToLocal(c);
+  }
+  let handPhoto = null;
+  let handCandidate = null;
+  let candidateSince = 0;
+  let lastInside = 0;
+  let lastHand = 0;
+  const entryPoint = new it(),
+    candidateStart = new it();
+  let lastSample = -1;
+  function selectWithHand(camera, input, now) {
+    if (!n.has(handPhoto)) handPhoto = null;
+    if (!input.hand || !input.active || input.frozen) {
+      handCandidate = null;
+      if (now - lastHand > (input.hand ? 0.16 : 0.21)) handPhoto = null;
+      return handPhoto;
+    }
+    if (input.time === lastSample) return handPhoto;
+    lastSample = input.time;
+    lastHand = now;
+    const w = t.domElement.clientWidth,
+      h = t.domElement.clientHeight;
+    if (handPhoto) {
+      const frame = n.get(handPhoto);
+      frame.group.getWorldPosition(hitCentre).project(camera);
+      const dx = (Math.abs(input.x - hitCentre.x) * w) / 2,
+        dy = (Math.abs(input.y - hitCentre.y) * h) / 2;
+      const half = (0.9 * camera.projectionMatrix.elements[5] * h) / (2 * Math.max(1, Math.abs(focusDepth)));
+      const nearEntry =
+        Math.hypot(((input.x - entryPoint.x) * w) / 2, ((input.y - entryPoint.y) * h) / 2) < 39;
+      if (nearEntry || Math.max(dx, dy) < half + 26) lastInside = now;
+      if (now - lastInside < 0.17) return handPhoto;
+      handPhoto = null;
+    }
+    const hit = nearbyPhoto(camera, input.x, input.y, Math.min(19, Math.max(13, w * 0.018)));
+    const drift = Math.hypot(((input.x - candidateStart.x) * w) / 2, ((input.y - candidateStart.y) * h) / 2);
+    if (hit !== handCandidate || drift > Math.max(16, Math.min(34, w * 0.021))) {
+      handCandidate = hit;
+      candidateSince = input.time;
+      candidateStart.set(input.x, input.y);
+    }
+    if (hit && input.time - candidateSince >= 64) {
+      handPhoto = hit;
+      handCandidate = null;
+      entryPoint.set(input.x, input.y);
+      lastInside = now;
+    }
     return handPhoto;
   }
-  if (!input.hand || !input.active) {
-    handCandidate = null;
-    if (now - lastHand > 0.55) handPhoto = null;
-    return handPhoto;
-  }
-  lastHand = now;
-  if (handPhoto) {
-    if (input.pinch) lastPinch = now;
-    // Use the final, face-on photo bounds throughout the zoom animation.
-    // The visible photo is 1.34 units wide at scale 1.3 and depth 5.4.
-    const matrix = camera.projectionMatrix.elements;
-    const width = t.domElement.clientWidth, height = t.domElement.clientHeight;
-    const marginX = 48 * 2 / Math.max(width, 1);
-    const marginY = 48 * 2 / Math.max(height, 1);
-    const halfSize = 1.34 * 1.3 / (2 * (width<640 ? 7.2 : 5.4));
-    const inside = Math.abs(input.x-screenAnchor.x) <= halfSize*matrix[0]+marginX &&
-                   Math.abs(input.y-screenAnchor.y) <= halfSize*matrix[5]+marginY;
-    const nearEntry = Math.hypot((input.x-entryPoint.x)*width/2, (input.y-entryPoint.y)*height/2) <= 48;
-    if (inside || nearEntry || now-lastPinch < 0.2) lastInside = now;
-    if (now-lastInside < 0.35) return handPhoto;
-    handPhoto = null;
-  }
-  const hit = nearbyPhoto(camera,input.x,input.y,24);
-  if (hit !== handCandidate) {
-    handCandidate = hit;
-    candidateSince = now;
-  }
-  if (hit && now-candidateSince >= 0.10) {
-    handPhoto = hit;
-    handCandidate = null;
-    entryPoint.set(input.x,input.y);
-    lastInside = now;
-    lastPinch = input.pinch ? now : -Infinity;
-  }
-  return handPhoto;
-}
 
-function selectWithPointer(G,Z,st){I+=st,L&&(Z.pinch?v=null:v===null&&(v=I));const Lt=L&&v!==null&&I-v<.1,At=L?Z.hand&&(Z.pinch||Lt):!Z.hand&&Z.pinch;R&&!At&&(L&&(b=R,o.set(Z.x,Z.y),T=null),R=null,L=!1,v=null);const Bt=!R&&Z.active?k(G,Z.x,Z.y):null;Z.hand&&b&&(Z.pinch||Z.active&&Bt!==b&&o.distanceToSquared(r)>.14**2)&&(b=null);const q=Z.active&&!R&&!(Z.hand&&b),j=q?Bt:null;// The rotating frame can be edge-on during its flip. Its original hit
-// position stays interactive even when the animated mesh misses the ray.
-const rect = t.domElement.getBoundingClientRect();
-const nearEntry = T && Math.hypot((Z.x-a.x)*rect.width/2,(Z.y-a.y)*rect.height/2) <= 26;
-if (!q) T = null;
-else if (nearEntry || (T && j === T)) P = I;
-else if (j) { T = j; a.set(Z.x,Z.y); P = I; }
-else if (I-P > .15) T = null;
-Z.pinch&&T&&!R&&(R=T,L=!!Z.hand,v=null);return A||R||T;}
-
-function J(G,Z,$,st,Tt){
-  const handMode = Z.hand || (handPhoto && !Z.pinch);
-  let ht;
-  if (handMode) {
-    T = R = A = b = null;
-    L = false;
-    v = null;
-    ht = selectWithHand(G,Z,performance.now()/1000);
-  } else {
-    handPhoto = handCandidate = null;
-    ht = selectWithPointer(G,Z,st);
+  function selectWithPointer(G, Z, st) {
+    ((I += st), L && (Z.pinch ? (v = null) : v === null && (v = I)));
+    const Lt = L && v !== null && I - v < 0.1,
+      At = L ? Z.hand && (Z.pinch || Lt) : !Z.hand && Z.pinch;
+    R && !At && (L && ((b = R), o.set(Z.x, Z.y), (T = null)), (R = null), (L = !1), (v = null));
+    const Bt = !R && Z.active ? k(G, Z.x, Z.y) : null;
+    Z.hand && b && (Z.pinch || (Z.active && Bt !== b && o.distanceToSquared(r) > 0.14 ** 2)) && (b = null);
+    const q = Z.active && !R && !(Z.hand && b),
+      j = q ? Bt : null; // The rotating frame can be edge-on during its flip. Its original hit
+    // position stays interactive even when the animated mesh misses the ray.
+    const rect = t.domElement.getBoundingClientRect();
+    const nearEntry = T && Math.hypot(((Z.x - a.x) * rect.width) / 2, ((Z.y - a.y) * rect.height) / 2) <= 26;
+    if (!q) T = null;
+    else if (nearEntry || (T && j === T)) P = I;
+    else if (j) {
+      T = j;
+      a.set(Z.x, Z.y);
+      P = I;
+    } else if (I - P > 0.15) T = null;
+    Z.pinch && T && !R && ((R = T), (L = !!Z.hand), (v = null));
+    return A || R || T;
   }
-  const newlySelected = ht !== C;
-if (ht && newlySelected && !i) {
-  const photo = n.get(ht);
-  photo.flipTime = 0;
-  if (handMode) photo.pivot.rotation.set(0,0,0);
+
+  function J(G, Z, $, st, Tt) {
+    const handMode = Z.hand || (handPhoto && !Z.pinch && !Z.active && !A);
+    let ht;
+    if (handMode) {
+      T = R = A = b = null;
+      L = false;
+      v = null;
+      ht = selectWithHand(G, Z, performance.now() / 1000);
+    } else {
+      handPhoto = handCandidate = null;
+      ht = selectWithPointer(G, Z, st);
+    }
+    const newlySelected = ht !== C;
+    if (ht && newlySelected && !i) {
+      const photo = n.get(ht);
+      photo.flipTime = 0;
+      if (handMode) photo.pivot.rotation.set(0, 0, 0);
+    }
+    C = ht;
+    e.getWorldQuaternion(h).invert().multiply(G.quaternion);
+    const _t = 1 - Math.exp(-st * 9.2),
+      vt = 1 - Math.exp(-st * 9);
+    if (C) focusPosition(G, n.get(C), newlySelected, _t);
+    for (const Pt of n.values()) {
+      const Kt = Pt.id === C;
+      l.copy(Pt.home);
+      const compactOrbit = yn.clamp(G.aspect * 1.6, 0.67, 1);
+      l.x *= compactOrbit;
+      l.z *= compactOrbit;
+      (i || (l.y += Math.sin($ * 0.92 + Pt.index * 1.3) * 0.16), Kt && l.copy(c));
+      const Ut = Kt ? 0 : Math.sin(Tt + Pt.angle) * 0.36;
+      if (
+        (u.copy(h).multiply(d.setFromAxisAngle(f, Ut)),
+        Kt ? Pt.group.position.copy(l) : Pt.group.position.lerp(l, _t),
+        Pt.group.quaternion.slerp(u, vt),
+        Pt.group.scale.setScalar(yn.damp(Pt.group.scale.x, Kt ? 1.3 : 0.87, 9.2, st)),
+        Pt.flipTime < 1)
+      ) {
+        Pt.flipTime = Math.min(1, Pt.flipTime + st / 0.76);
+        const tt = yn.smoothstep(Pt.flipTime, 0, 1);
+        Pt.pivot.rotation.y = tt < 1 ? tt * jc : 0;
+        Pt.pivot.rotation.z = Math.sin(tt * Math.PI) * 0.037 * Math.sin(Pt.angle);
+      }
+    }
+    return !!C;
+  }
+  return {
+    root: e,
+    update: z,
+    frame: J,
+    get focused() {
+      return n.get(C);
+    },
+    hit: k,
+    nearby: nearbyPhoto,
+    tap: V,
+    dispose() {
+      (z([]), m.dispose());
+    },
+  };
 }
-C = ht;
-e.getWorldQuaternion(h).invert().multiply(G.quaternion);
-const _t=1-Math.exp(-st*5.6),vt=1-Math.exp(-st*9);
-if (C) focusPosition(G, n.get(C), newlySelected, _t);
-for(const Pt of n.values()){const Kt=Pt.id===C;l.copy(Pt.home);const compactOrbit=yn.clamp(G.aspect*1.6,.67,1);l.x*=compactOrbit;l.z*=compactOrbit;i||(l.y+=Math.sin($*.92+Pt.index*1.3)*.16),Kt&&l.copy(c);const Ut=Kt?0:Math.sin(Tt+Pt.angle)*.36;if(u.copy(h).multiply(d.setFromAxisAngle(f,Ut)),(Kt ? Pt.group.position.copy(l) : Pt.group.position.lerp(l,_t)),Pt.group.quaternion.slerp(u,vt),Pt.group.scale.setScalar(yn.damp(Pt.group.scale.x,Kt?1.3:.87,5.6,st)),Pt.flipTime<1){Pt.flipTime=Math.min(1,Pt.flipTime+st/.76);const tt=yn.smoothstep(Pt.flipTime,0,1);Pt.pivot.rotation.y=tt<1 ? tt*jc : 0;Pt.pivot.rotation.z=Math.sin(tt*Math.PI)*.037*Math.sin(Pt.angle)}}return!!C}return{root:e,update:z,frame:J,hit:k,tap:V,dispose(){z([]),m.dispose()}}}const Jc=Math.PI*2,$r=(i,t,e,n)=>yn.damp(i,t,e,n);class tg extends Bi{constructor(t,e,n){super(),this.sky=t,this.scene=e,this.camera=n,this.needsSwap=!1}render(t,e,n){t.setRenderTarget(this.renderToScreen?null:n),t.clear(),t.render(this.sky.scene,this.sky.camera),t.clearDepth(),t.render(this.scene,this.camera)}}function eg(){const i=new De,t=document.createElement("canvas");t.width=t.height=256;const e=t.getContext("2d"),n=e.createRadialGradient(128,128,10,128,128,128);n.addColorStop(0,"rgba(255,184,118,.29)"),n.addColorStop(.22,"rgba(226,157,88,.22)"),n.addColorStop(.49,"rgba(130,113,100,.12)"),n.addColorStop(.73,"rgba(114,103,92,.1)"),n.addColorStop(1,"rgba(20,20,20,0)"),e.fillStyle=n,e.fillRect(0,0,256,256);const s=An(1818);for(let c=0;c<1850;c++){const h=s()*Jc,u=Math.sqrt(s())*124,d=.2+s()*1.75;e.fillStyle=c%5?"rgba(255,224,163,"+(1-u/124)*.17+")":"rgba(10,25,46,"+(1-u/124)*.24+")",e.fillRect(128+Math.cos(h)*u,128+Math.sin(h)*u,d,d*.83)}const r=new ho(t);r.colorSpace=Pe;const a=new te(new zn(26,22),new ti({map:r,transparent:!0,depthWrite:!1,toneMapped:!1}));a.rotation.x=-Math.PI/2,a.position.y=dn-.42,a.renderOrder=-4,i.add(a);const o=new ti({color:"#ebb278",transparent:!0,opacity:.22,depthWrite:!1,toneMapped:!1,side:ke}),l=new te(new mo(6.51,6.55,128),o);return l.rotation.x=-Math.PI/2,l.position.y=dn-.405,l.renderOrder=-3,i.add(l),{group:i,ringMaterial:o}}const ng=`
+const Jc = Math.PI * 2,
+  $r = (i, t, e, n) => yn.damp(i, t, e, n);
+class tg extends Bi {
+  constructor(t, e, n) {
+    (super(), (this.sky = t), (this.scene = e), (this.camera = n), (this.needsSwap = !1));
+  }
+  render(t, e, n) {
+    (t.setRenderTarget(this.renderToScreen ? null : n),
+      t.clear(),
+      t.render(this.sky.scene, this.sky.camera),
+      t.clearDepth(),
+      t.render(this.scene, this.camera));
+  }
+}
+function eg() {
+  const i = new De(),
+    t = document.createElement('canvas');
+  t.width = t.height = 256;
+  const e = t.getContext('2d'),
+    n = e.createRadialGradient(128, 128, 10, 128, 128, 128);
+  (n.addColorStop(0, 'rgba(255,184,118,.29)'),
+    n.addColorStop(0.22, 'rgba(226,157,88,.22)'),
+    n.addColorStop(0.49, 'rgba(130,113,100,.12)'),
+    n.addColorStop(0.73, 'rgba(114,103,92,.1)'),
+    n.addColorStop(1, 'rgba(20,20,20,0)'),
+    (e.fillStyle = n),
+    e.fillRect(0, 0, 256, 256));
+  const s = An(1818);
+  for (let c = 0; c < 1850; c++) {
+    const h = s() * Jc,
+      u = Math.sqrt(s()) * 124,
+      d = 0.2 + s() * 1.75;
+    ((e.fillStyle =
+      c % 5
+        ? 'rgba(255,224,163,' + (1 - u / 124) * 0.17 + ')'
+        : 'rgba(10,25,46,' + (1 - u / 124) * 0.24 + ')'),
+      e.fillRect(128 + Math.cos(h) * u, 128 + Math.sin(h) * u, d, d * 0.83));
+  }
+  const r = new ho(t);
+  r.colorSpace = Pe;
+  const a = new te(new zn(26, 22), new ti({ map: r, transparent: !0, depthWrite: !1, toneMapped: !1 }));
+  ((a.rotation.x = -Math.PI / 2), (a.position.y = dn - 0.42), (a.renderOrder = -4), i.add(a));
+  const o = new ti({
+      color: '#ebb278',
+      transparent: !0,
+      opacity: 0.22,
+      depthWrite: !1,
+      toneMapped: !1,
+      side: ke,
+    }),
+    l = new te(new mo(6.51, 6.55, 128), o);
+  return (
+    (l.rotation.x = -Math.PI / 2),
+    (l.position.y = dn - 0.405),
+    (l.renderOrder = -3),
+    i.add(l),
+    { group: i, ringMaterial: o }
+  );
+}
+const ng = `
   uniform float time; uniform float pixels;
   attribute float seed; attribute float size;
   varying float vAlpha;
@@ -4613,7 +5075,8 @@ for(const Pt of n.values()){const Kt=Pt.id===C;l.copy(Pt.home);const compactOrbi
     gl_PointSize=clamp(size*pixels*38./max(2.,-mv.z)*(1.+vNear*.65),1.,16.);
     gl_Position=projectionMatrix*mv;
   }
-`,ig=`
+`,
+  ig = `
   varying float vAlpha;
   varying float vNear;
   void main(){
@@ -4623,32 +5086,427 @@ for(const Pt of n.values()){const Kt=Pt.id===C;l.copy(Pt.home);const compactOrbi
     gl_FragColor=vec4(mix(vec3(.57,.75,.94),vec3(.89,.93,1.),vNear),a);
     #include <colorspace_fragment>
   }
-`;function sg(i){const t=An(4817),e=[],n=[],s=[];for(let o=0;o<(i?400:1400);o++){const l=t()*Jc,c=Math.sqrt(t())*30;e.push(Math.cos(l)*c,t()*28,Math.sin(l)*c),n.push(.85+Math.pow(t(),4)*4.3),s.push(t())}const r=new de;r.setAttribute("position",new jt(e,3)),r.setAttribute("seed",new jt(s,1)),r.setAttribute("size",new jt(n,1));const a=new Ac(r,new _e({uniforms:{time:{value:0},pixels:{value:1}},vertexShader:ng,fragmentShader:ig,transparent:!0,depthWrite:!1,toneMapped:!1}));return a.frustumCulled=!1,a}function createGestureView(tree, camera, orbit) {
-  let mode = "", baseX, baseY, angle, distance;
-  const offset = v => Math.sign(v)*Math.max(0,Math.abs(v)-.015);
+`;
+function sg(i) {
+  const t = An(4817),
+    e = [],
+    n = [],
+    s = [];
+  for (let o = 0; o < (i ? 400 : 1400); o++) {
+    const l = t() * Jc,
+      c = Math.sqrt(t()) * 30;
+    (e.push(Math.cos(l) * c, t() * 28, Math.sin(l) * c), n.push(0.85 + Math.pow(t(), 4) * 4.3), s.push(t()));
+  }
+  const r = new de();
+  (r.setAttribute('position', new jt(e, 3)),
+    r.setAttribute('seed', new jt(s, 1)),
+    r.setAttribute('size', new jt(n, 1)));
+  const a = new Ac(
+    r,
+    new _e({
+      uniforms: { time: { value: 0 }, pixels: { value: 1 } },
+      vertexShader: ng,
+      fragmentShader: ig,
+      transparent: !0,
+      depthWrite: !1,
+      toneMapped: !1,
+    }),
+  );
+  return ((a.frustumCulled = !1), a);
+}
+function createGestureView(tree, camera, orbit) {
+  let mode = '',
+    baseX,
+    baseY,
+    angle,
+    distance;
+  const offset = (v) => Math.sign(v) * Math.max(0, Math.abs(v) - 0.015);
   const ray = new D();
   return function update(hand, pressed, dt) {
-    const next = hand.present && !pressed ? hand.gesture : "";
-    if (next !== "fist" && next !== "zoom") { mode=""; return; }
-    if (mode !== next) {
-      mode=next; baseX=hand.palmX; baseY=hand.palmY;
-      angle=tree.rotation.y; distance=camera.position.distanceTo(orbit.target);
+    const next = hand.present && !pressed ? hand.gesture : '';
+    if (next !== 'fist' && next !== 'zoom') {
+      mode = '';
+      return;
     }
-    const blend=1-Math.exp(-dt*12);
-    if (mode==="fist") {
-      tree.rotation.y+=(angle+offset(hand.palmX-baseX)*5.5-tree.rotation.y)*blend;
+    if (mode !== next) {
+      mode = next;
+      baseX = hand.palmX;
+      baseY = hand.palmY;
+      angle = tree.rotation.y;
+      distance = camera.position.distanceTo(orbit.target);
+    }
+    const blend = 1 - Math.exp(-dt * 23);
+    if (mode === 'fist') {
+      tree.rotation.y += (angle + offset(hand.palmX - baseX) * 5.5 - tree.rotation.y) * blend;
     } else {
       ray.copy(camera.position).sub(orbit.target);
-      const wanted=yn.clamp(distance*Math.exp(offset(hand.palmY-baseY)*2.8),orbit.minDistance,orbit.maxDistance);
-      camera.position.copy(orbit.target).add(ray.setLength(ray.length()+(wanted-ray.length())*blend));
+      const wanted = yn.clamp(
+        distance * Math.exp(offset(hand.palmY - baseY) * 2.8),
+        orbit.minDistance,
+        orbit.maxDistance,
+      );
+      camera.position.copy(orbit.target).add(ray.setLength(ray.length() + (wanted - ray.length()) * blend));
     }
   };
 }
-function ag(i,t){const{lite:e,config:n,hand:s,audio:r,onStatus:a}=t,o=window.matchMedia("(prefers-reduced-motion: reduce)").matches;let l=n.spin!==!1;const c=new fx({alpha:!1,antialias:e,powerPreference:"high-performance",preserveDrawingBuffer:!1});c.autoClear=!1,c.toneMapping=Za,c.toneMappingExposure=1.12,c.domElement.setAttribute("role","img"),c.domElement.setAttribute("aria-label","极光与星雪中的三维圣诞树，拖动旋转，滚动缩放"),i.append(c.domElement);const h=new cr;h.fog=new lo("#142b3b",37,72);const u=new Ve(40,1,.3,150);let d=!1;const f=new px(u,c.domElement);f.enablePan=!1,f.enableDamping=!o,f.dampingFactor=.085,f.minDistance=8,f.maxDistance=45,f.minPolarAngle=.55,f.maxPolarAngle=Math.PI*.55,f.target.set(0,.74,0);const x=Ox(e),g=Kx(e,n),m=Qx(o,c);g.root.add(m.root);const p=sg(e),E=eg();h.add(g.root,p,E.group),h.add(new vf("#b0e2f4","#323b36",1.23));const M=new Xr("#a0dfff",1.92);M.position.set(-8,6,-6);const T=new Xr("#ffe1a6",1.9);T.position.set(6,5,9);const R=new Xr("#69cba3",.77);R.position.set(-6,3,7),h.add(M,T,R);const A=new or(c),C=new wx,L=A.fromScene(C,.032);h.environment=L.texture,h.environmentIntensity=.39,C.dispose(),A.dispose();const b=new tg(x,h,u),v=e?null:new Ux(c),P=e?null:new Fi(new it(1,1),.20,.58,.84),I=e?null:new Nx;v&&(v.addPass(b),v.addPass(P),v.addPass(I));let N="tree",z=0,k=null,V=0,J=0,G=0,Z=0,$=1,st=1,Tt="",Lt=!1;const At={x:0,y:0,active:!1,pinch:!1};let Bt=null;let press=null;const q=c.domElement;function j(y){const X=q.getBoundingClientRect();!X.width||!X.height||(At.x=(y.clientX-X.left)/X.width*2-1,At.y=1-(y.clientY-X.top)/X.height*2,At.active=y.clientX>=X.left&&y.clientX<=X.right&&y.clientY>=X.top&&y.clientY<=X.bottom)}const ht=y=>{if(!(y.button!==0||Bt!==null)){if(Bt=y.pointerId,j(y),press={id:m.hit(u,At.x,At.y),x:y.clientX,y:y.clientY,time:performance.now()},y.pointerType==="touch"&&m.tap(u,At.x,At.y)){At.active=!1;return}At.pinch=!0}},_t=y=>{y.pointerId===Bt&&(y.type==='pointerup' && press?.id && Math.hypot(y.clientX-press.x,y.clientY-press.y)<9 && performance.now()-press.time<650 && t.onPhoto?.(press.id),press=null,Bt=null,At.pinch=!1,(y.pointerType==="touch"||y.type==="pointercancel")&&(At.active=!1))},vt=()=>{At.active=!1},Pt=()=>{Bt=null,At.active=!1,At.pinch=!1};q.addEventListener("pointermove",j),q.addEventListener("pointerleave",vt),q.addEventListener("pointerdown",ht),window.addEventListener("pointerup",_t),window.addEventListener("pointercancel",_t),window.addEventListener("blur",Pt);function Kt(){const y=i.clientWidth,X=i.clientHeight;if(!y||!X)return;const et=y<640,ot=y/X;st=yn.clamp(ot*.81,.43,1),$=Math.min(e?1:1.45,window.devicePixelRatio||1),c.setPixelRatio($),c.setSize(y,X,!1),v&&(v.setPixelRatio($),v.setSize(y,X)),x.resize(y,X),u.aspect=ot,h.fog.near=et?45:37,d||(u.position.set(0,3.45,et?Math.min(44,Math.max(40,19.7/ot)):29.5),u.lookAt(f.target),d=!0),u.setViewOffset(y,X,et?0:-y*.022,et?X*.045:-X*.005,y,X),u.updateProjectionMatrix(),f.update()}const Ut=new ResizeObserver(Kt);Ut.observe(i),Kt();const gestureView=createGestureView(g.root,u,f); let pictureLight=0, burstGrace=0, viewingBurstPhoto=false;function tt(y){if(Lt)return;z=requestAnimationFrame(tt);const X=k===null?1/60:Math.min(.14,Math.max(0,(y-k)/1e3));k=y,V+=o?0:X,f.update();const et=s.current;gestureView(et,At.pinch,X); if(et.present && !At.pinch) At.active=false; const ot=et.present&&!At.pinch?{x:et.x*2-1,y:1-et.y*2,active:et.gesture==="hover"||et.gesture==="open",pinch:false,hand:!0}:At,at=et.present&&et.gesture==="open",pointing=et.present&&et.gesture==="hover";
-if(at){burstGrace=.85;viewingBurstPhoto=false;}
-else if(pointing){burstGrace=Math.max(0,burstGrace-X);}
-else{burstGrace=0;viewingBurstPhoto=false;}
-const bt=At.pinch||at||(pointing&&(burstGrace>0||viewingBurstPhoto));J=$r(J,bt?1:0,o?8.0:(bt?2.95:3.25),X),bt&&J>.999&&(J=1),!bt&&J<7e-4&&(J=0),G=$r(G,N==="float"?1:0,2.8,X),Z=$r(Z,r.current,6,X),pictureLight=$r(pictureLight,Tt==="hover"?1:0,5,X),g.frame({focus:pictureLight,time:V,dt:X,spread:J,burstWidth:st,floating:G,audio:Z,pixels:$,spin:l&&!(et.present&&et.gesture==="fist")}),p.material.uniforms.time.value=V,p.material.uniforms.pixels.value=$,x.uniforms.time.value=V,E.ringMaterial.opacity=.043+Math.sin(V*.8)*.012;const pinching=et.present && et.gesture==="pinch" && !At.pinch;
-const grabbed=g.moveDust(u,et,pinching && J<.16,q.clientWidth,q.clientHeight,X,V);
+function ag(i, t) {
+  const { lite: e, config: n, hand: s, audio: r, onStatus: a } = t,
+    o = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let l = n.spin !== !1;
+  const c = new fx({
+    alpha: !1,
+    antialias: e,
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: !1,
+  });
+  ((c.autoClear = !1),
+    (c.toneMapping = Za),
+    (c.toneMappingExposure = 1.12),
+    c.domElement.setAttribute('role', 'img'),
+    c.domElement.setAttribute('aria-label', '极光与星雪中的三维圣诞树，拖动旋转，滚动缩放'),
+    i.append(c.domElement));
+  const h = new cr();
+  h.fog = new lo('#142b3b', 37, 72);
+  const u = new Ve(40, 1, 0.3, 150);
+  let d = !1;
+  const f = new px(u, c.domElement);
+  ((f.enablePan = !1),
+    (f.enableDamping = !o),
+    (f.dampingFactor = 0.15),
+    (f.minDistance = 8),
+    (f.maxDistance = 45),
+    (f.minPolarAngle = 0.55),
+    (f.maxPolarAngle = Math.PI * 0.55),
+    f.target.set(0, 0.74, 0));
+  const x = Ox(e),
+    g = Kx(e, n),
+    m = Qx(o, c);
+  g.root.add(m.root);
+  const p = sg(e),
+    E = eg();
+  (h.add(g.root, p, E.group), h.add(new vf('#b0e2f4', '#323b36', 1.23)));
+  const M = new Xr('#a0dfff', 1.92);
+  M.position.set(-8, 6, -6);
+  const T = new Xr('#ffe1a6', 1.9);
+  T.position.set(6, 5, 9);
+  const R = new Xr('#69cba3', 0.77);
+  (R.position.set(-6, 3, 7), h.add(M, T, R));
+  const A = new or(c),
+    C = new wx(),
+    L = A.fromScene(C, 0.032);
+  ((h.environment = L.texture), (h.environmentIntensity = 0.39), C.dispose(), A.dispose());
+  const b = new tg(x, h, u),
+    v = e ? null : new Ux(c),
+    P = e ? null : new Fi(new it(1, 1), 0.2, 0.58, 0.84),
+    I = e ? null : new Nx();
+  v && (v.addPass(b), v.addPass(P), v.addPass(I));
+  let N = 'tree',
+    z = 0,
+    k = null,
+    V = 0,
+    J = 0,
+    G = 0,
+    Z = 0,
+    $ = 1,
+    st = 1,
+    Tt = '',
+    Lt = !1;
+  const At = { x: 0, y: 0, active: !1, pinch: !1 };
+  const q = c.domElement,
+    starCenter = new D(),
+    activePointers = new Set();
+  let press = null,
+    manualUntil = 0,
+    starSince = null,
+    starLatched = false,
+    lastShine = -Infinity;
+  function onStar(x, y) {
+    g.star.getWorldPosition(starCenter).project(u);
+    return (
+      Math.abs(starCenter.z) < 1 &&
+      Math.hypot(((x - starCenter.x) * q.clientWidth) / 2, ((y - starCenter.y) * q.clientHeight) / 2) <
+        Math.max(24, q.clientHeight * 0.047)
+    );
+  }
+  function shine() {
+    const now = performance.now();
+    if (now - lastShine < 1800) return;
+    lastShine = now;
+    if (!o) g.shine();
+    t.onStar?.();
+  }
+  function j(y) {
+    const rect = q.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    At.x = ((y.clientX - rect.left) / rect.width) * 2 - 1;
+    At.y = 1 - ((y.clientY - rect.top) / rect.height) * 2;
+    if (press && Math.hypot(y.clientX - press.x, y.clientY - press.y) > 9) {
+      if (!press.drag && performance.now() - press.time < 180) At.pinch = false;
+      press.drag = true;
+    }
+    At.active = !press?.drag && activePointers.size < 2 && Math.max(Math.abs(At.x), Math.abs(At.y)) <= 1;
+  }
+  function ht(y) {
+    if (y.button !== 0) return;
+    activePointers.add(y.pointerId);
+    if (activePointers.size > 1) {
+      press = null;
+      At.pinch = At.active = false;
+      return;
+    }
+    j(y);
+    const touch = y.pointerType === 'touch';
+    const id = m.nearby(u, At.x, At.y, touch ? 13 : 0);
+    const star = !id && onStar(At.x, At.y);
+    press = { id, star, touch, pointer: y.pointerId, x: y.clientX, y: y.clientY, time: performance.now() };
+    At.pinch = !id && !star;
+    if (touch) At.active = false;
+  }
+  function _t(y) {
+    if (!activePointers.delete(y.pointerId)) return;
+    if (press?.pointer === y.pointerId) {
+      const tap =
+        y.type === 'pointerup' &&
+        !press.drag &&
+        performance.now() - press.time < 650 &&
+        Math.hypot(y.clientX - press.x, y.clientY - press.y) < 9;
+      if (tap) {
+        j(y);
+        if (press.touch) m.tap(u, At.x, At.y);
+        if (press.id) t.onPhoto?.(press.id);
+        else if (press.star) shine();
+      }
+      press = null;
+    }
+    manualUntil = performance.now() + (y.pointerType === 'touch' ? 1900 : 320);
+    At.pinch = false;
+    if (y.pointerType === 'touch' || y.type === 'pointercancel') At.active = false;
+  }
+  function vt() {
+    At.active = false;
+  }
+  function Pt() {
+    press = null;
+    activePointers.clear();
+    At.active = At.pinch = false;
+  }
+  q.addEventListener('pointermove', j);
+  q.addEventListener('pointerleave', vt);
+  q.addEventListener('pointerdown', ht);
+  window.addEventListener('pointerup', _t);
+  window.addEventListener('pointercancel', _t);
+  window.addEventListener('blur', Pt);
+  function Kt() {
+    const y = i.clientWidth,
+      X = i.clientHeight;
+    if (!y || !X) return;
+    const et = y < 640,
+      ot = y / X;
+    ((st = yn.clamp(ot * 0.81, 0.43, 1)),
+      ($ = Math.min(e ? 1 : 1.45, window.devicePixelRatio || 1)),
+      c.setPixelRatio($),
+      c.setSize(y, X, !1),
+      v && (v.setPixelRatio($), v.setSize(y, X)),
+      x.resize(y, X),
+      (u.aspect = ot),
+      (h.fog.near = et ? 45 : 37),
+      d ||
+        (u.position.set(0, 3.45, et ? Math.min(44, Math.max(40, 19.7 / ot)) : 29.5),
+        u.lookAt(f.target),
+        (d = !0)),
+      u.setViewOffset(y, X, et ? 0 : -y * 0.022, et ? X * 0.045 : -X * 0.005, y, X),
+      u.updateProjectionMatrix(),
+      f.update());
+  }
+  const Ut = new ResizeObserver(Kt);
+  (Ut.observe(i), Kt());
+  const gestureView = createGestureView(g.root, u, f);
+  const recordPosition = new D();
+  let recordArmed = null,
+    recordFist = false,
+    recordShown = false;
+  const emptyHand = { present: false, gesture: 'idle', x: 0.5, y: 0.5 };
+  let pictureLight = 0,
+    burstGrace = 0,
+    viewingBurstPhoto = false;
+  function tt(y) {
+    if (Lt) return;
+    z = requestAnimationFrame(tt);
+    if (document.body.classList.contains('arriving') && k !== null && y - k < 80) return;
+    const X = k === null ? 1 / 60 : Math.min(0.14, Math.max(0, (y - k) / 1e3));
+    ((k = y), (V += o ? 0 : X), f.update());
+    const manual = activePointers.size || performance.now() < manualUntil;
+    const et = manual ? emptyHand : s.current;
+    const fist = et.present && et.gesture === 'fist';
+    const pointing = et.present && et.gesture === 'hover',
+      at = et.present && et.gesture === 'open';
+    if (!fist) recordFist = false;
+    if (
+      recordArmed &&
+      (!et.present ||
+        et.time - recordArmed.time > 340 ||
+        Math.hypot(et.palmX - recordArmed.x, et.palmY - recordArmed.y) > 0.105 ||
+        !(fist || pointing || at))
+    )
+      recordArmed = null;
+    if (fist && !et.frozen && recordArmed && !recordFist && et.count >= 3) {
+      recordFist = true;
+      recordArmed = null;
+      t.onPhoto('vinyl');
+    }
+    gestureView(et, At.pinch || recordFist, X);
+    if (et.present) At.active = false;
+    const ot = et.present
+      ? {
+          x: et.x * 2 - 1,
+          y: 1 - et.y * 2,
+          active: pointing || at,
+          pinch: false,
+          hand: true,
+          time: et.time,
+          frozen: et.frozen,
+        }
+      : At;
+    if (pointing && !et.frozen && onStar(ot.x, ot.y) && !m.focused) {
+      starSince ??= et.time;
+      if (!starLatched && et.time - starSince >= 440) {
+        shine();
+        starLatched = true;
+      }
+    } else if (!et.frozen) {
+      starSince = null;
+      starLatched = false;
+    }
+    if (at) {
+      burstGrace = 0.85;
+      viewingBurstPhoto = false;
+    } else if (pointing) {
+      burstGrace = Math.max(0, burstGrace - X);
+    } else {
+      burstGrace = 0;
+      viewingBurstPhoto = false;
+    }
+    const bt = At.pinch || at || (pointing && (burstGrace > 0 || viewingBurstPhoto));
+    ((J = $r(J, bt ? 1 : 0, o ? 8.0 : bt ? 4.85 : 5.4, X)),
+      bt && J > 0.999 && (J = 1),
+      !bt && J < 7e-4 && (J = 0),
+      (G = $r(G, N === 'float' ? 1 : 0, 2.8, X)),
+      (Z = $r(Z, r.current, 6, X)),
+      (pictureLight = $r(pictureLight, Tt === 'hover' ? 1 : 0, 5, X)),
+      g.frame({
+        focus: pictureLight,
+        time: V,
+        dt: X,
+        spread: J,
+        burstWidth: st,
+        floating: G,
+        audio: Z,
+        pixels: $,
+        spin: l && !(et.present && et.gesture === 'fist'),
+      }),
+      (p.material.uniforms.time.value = V),
+      (p.material.uniforms.pixels.value = $),
+      (x.uniforms.time.value = V),
+      (E.ringMaterial.opacity = 0.043 + Math.sin(V * 0.8) * 0.012));
+    const pinching = et.present && et.gesture === 'pinch' && !At.pinch;
+    const grabbed = g.moveDust(u, et, pinching && J < 0.16, q.clientWidth, q.clientHeight, X, V);
 
-const ft=m.frame(u,ot,V,X,g.root.rotation.y),Mt=ft?"hover":bt?"burst":"idle";viewingBurstPhoto=ft && (at || (pointing && bt));t.onGesture?.(et.present && (et.gesture==="hover"||at) && ft ? "viewing" : pinching&&grabbed?"holding":et.present?et.gesture:"idle");Mt!==Tt&&(Tt=Mt,a(Mt),q.style.cursor=bt?"grabbing":ft?"pointer":"grab"),v?v.render(X):(b.renderToScreen=!0,b.render(c,null,null))}return z=requestAnimationFrame(tt),{config:g.update,photos:m.update,setMode(y){N=y},setSpin(y){l=y!==!1},dispose(){Lt=!0,cancelAnimationFrame(z),Ut.disconnect(),f.dispose(),q.removeEventListener("pointermove",j),q.removeEventListener("pointerleave",vt),q.removeEventListener("pointerdown",ht),window.removeEventListener("pointerup",_t),window.removeEventListener("pointercancel",_t),window.removeEventListener("blur",Pt),m.dispose(),x.dispose(),L.dispose(),h.traverse(y=>{var X,et,ot,at;(X=y.geometry)==null||X.dispose(),(ot=(et=y.material)==null?void 0:et.map)==null||ot.dispose(),(at=y.material)==null||at.dispose()}),P==null||P.dispose(),I==null||I.dispose(),v==null||v.dispose(),c.dispose(),q.remove()}}}export{ag as createWorld};
+    const ft = m.frame(u, ot, V, X, g.root.rotation.y),
+      Mt = ft ? 'hover' : bt ? 'burst' : 'idle';
+    const focused = m.focused;
+    if (t.onSoundFrame) {
+      const acousticPosition = (object) => {
+        object.getWorldPosition(recordPosition);
+        u.worldToLocal(recordPosition);
+        return [recordPosition.x * 0.22, recordPosition.y * 0.22, recordPosition.z * 0.09];
+      };
+      const azimuth = f.getAzimuthalAngle();
+      t.onSoundFrame({
+        burst: bt,
+        grab: grabbed > 0,
+        photo: focused?.id,
+        framePos: focused ? acousticPosition(focused.group) : null,
+        tree: acousticPosition(g.root),
+        finger: [(et.x - 0.5) * 5, (0.5 - et.y) * 3, -1.15],
+        distance: u.position.distanceTo(f.target),
+        angle: azimuth + (et.present && et.gesture === 'fist' ? g.root.rotation.y : 0),
+      });
+    }
+
+    const showRecord = t.onRecordHint && focused?.id === 'vinyl' && (pointing || at);
+    if (showRecord) {
+      focused.group.getWorldPosition(recordPosition).project(u);
+      const dx = ((recordPosition.x - ot.x) * q.clientWidth) / 2,
+        dy = ((recordPosition.y - ot.y) * q.clientHeight) / 2;
+      const close = Math.hypot(dx, dy) < Math.max(46, q.clientHeight * 0.175);
+      if (!et.frozen) {
+        if (!close) recordArmed = null;
+        else if (!recordArmed) recordArmed = { x: et.palmX, y: et.palmY, time: et.time };
+        else recordArmed.time = et.time;
+      }
+      if (close && recordArmed) {
+        const z = -u.worldToLocal(focused.group.getWorldPosition(starCenter)).z;
+        const half = (0.69 * focused.group.scale.x * u.projectionMatrix.elements[5]) / (2 * Math.max(1, z));
+        t.onRecordHint((recordPosition.x + 1) / 2, (1 - recordPosition.y) / 2, half);
+      } else t.onRecordHint(null);
+      recordShown = !!recordArmed;
+    } else if (recordShown) {
+      t.onRecordHint(null);
+      recordShown = false;
+      if (!fist) recordArmed = null;
+    }
+    viewingBurstPhoto = ft && (at || (pointing && bt));
+    t.onGesture?.(
+      et.present && (et.gesture === 'hover' || at) && ft
+        ? 'viewing'
+        : pinching && grabbed
+          ? 'holding'
+          : et.present
+            ? et.gesture
+            : 'idle',
+    );
+    (Mt !== Tt && ((Tt = Mt), a(Mt), (q.style.cursor = bt ? 'grabbing' : ft ? 'pointer' : 'grab')),
+      v ? v.render(X) : ((b.renderToScreen = !0), b.render(c, null, null)));
+  }
+  return (
+    (z = requestAnimationFrame(tt)),
+    {
+      shine,
+      config: g.update,
+      photos: m.update,
+      setMode(y) {
+        N = y;
+      },
+      setSpin(y) {
+        l = y !== !1;
+      },
+      dispose() {
+        ((Lt = !0),
+          cancelAnimationFrame(z),
+          Ut.disconnect(),
+          f.dispose(),
+          q.removeEventListener('pointermove', j),
+          q.removeEventListener('pointerleave', vt),
+          q.removeEventListener('pointerdown', ht),
+          window.removeEventListener('pointerup', _t),
+          window.removeEventListener('pointercancel', _t),
+          window.removeEventListener('blur', Pt),
+          m.dispose(),
+          x.dispose(),
+          L.dispose(),
+          h.traverse((y) => {
+            var X, et, ot, at;
+            ((X = y.geometry) == null || X.dispose(),
+              (ot = (et = y.material) == null ? void 0 : et.map) == null || ot.dispose(),
+              (at = y.material) == null || at.dispose());
+          }),
+          P == null || P.dispose(),
+          I == null || I.dispose(),
+          v == null || v.dispose(),
+          c.dispose(),
+          q.remove());
+      },
+    }
+  );
+}
+export { ag as createWorld };

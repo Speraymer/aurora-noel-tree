@@ -1,0 +1,11 @@
+/local/
+/art/
+/audio/*
+!/audio/silent-night-music-box.mp3
+/assets/offline.js
+/assets/gift-bundle.js
+/assets/chime-samples.js
+*.zip
+.env*
+.wrangler/
+node_modules/
