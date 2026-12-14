@@ -1,4 +1,4 @@
-import{r as An}from"./index-BsbVDg-x.js?photo=2";/**
+import{r as An}from"noel/random";/**
  * @license
  * Copyright 2010-2025 Three.js Authors
  * SPDX-License-Identifier: MIT
@@ -4706,20 +4706,39 @@ function $x(i, t) {
   }
   const h = new de();
   h.setAttribute('position', new jt(c, 3));
+  const badge = document.createElement('canvas');
+  badge.width = badge.height = 128;
+  const ink = badge.getContext('2d');
+  ink.fillStyle = '#0c2131';
+  ink.strokeStyle = '#ffda9b';
+  ink.lineWidth = 5;
+  ink.beginPath();
+  ink.arc(64, 64, 59, 0, Math.PI * 2);
+  ink.fill();
+  ink.stroke();
+  ink.fillStyle = '#ffe2a8';
+  ink.fill(new Path2D('M54 42 92 32V81a14 10 -20 1 1 -8 -8V48L62 54V89a14 10 -20 1 1 -8 -8Z'));
+  const noteMap = new ho(badge);
+  noteMap.colorSpace = Pe;
+  const note = new te(new zn(0.28, 0.28), new ti({
+    map: noteMap, transparent: true, depthWrite: false, toneMapped: false, fog: false
+  }));
+  note.position.set(0.39, -0.39, 0.059);
   const u = new Tc({ color: '#ad9471', transparent: !0, opacity: 0.75 });
   return {
-    make() {
+    make(musical) {
       const d = new De(),
         f = new te(s, l),
         x = new te(r, new ti({ color: '#b5ac95', toneMapped: !1, fog: !1 }));
       return (
         (x.position.z = 0.053),
+        musical && d.add(note.clone()),
         d.add(new te(e, a), new te(n, o), f, new Lu(h, u), x),
         { pivot: d, box: f, art: x }
       );
     },
     dispose() {
-      for (const d of [e, n, s, r, h, a, o, l, u, t, i]) d.dispose();
+      for (const d of [e, n, s, r, h, a, o, l, u, t, i, noteMap, note.geometry, note.material]) d.dispose();
     },
   };
 }
@@ -4750,8 +4769,7 @@ function Qx(i, t) {
     b = null,
     v = null,
     P = 0,
-    I = 0,
-    N = 0;
+    I = 0;
   function z(G) {
     var $;
     const Z = new Set(G.map((st) => st.id));
@@ -4761,15 +4779,14 @@ function Qx(i, t) {
         ($ = Tt.art.material.map) == null || $.dispose(),
         Tt.art.material.dispose(),
         n.delete(st));
-    for (const st of G) {
+    for (const [Tt, st] of G.entries()) {
       if (n.has(st.id)) continue;
-      const Tt = N++,
-        Lt = [-1.07, 1.05, -2.25, 2.36][Tt % 4],
+      const Lt = [-1.07, 1.05, -2.25, 2.36][Tt % 4],
         At = 7.45,
         Bt = new D(Math.sin(Lt) * At, [1.7, -0.75, -2.25, 2.7][Tt % 4], Math.cos(Lt) * At),
         q = new De();
       (q.position.copy(Bt), q.scale.setScalar(0.87));
-      const j = m.make();
+      const j = m.make(st.musical);
       ((j.box.userData.id = st.id), q.add(j.pivot), e.add(q));
       const ht = { ...j, group: q, home: Bt, index: Tt, angle: Lt, id: st.id, flipTime: 1 };
       n.set(st.id, ht);
@@ -4793,6 +4810,7 @@ function Qx(i, t) {
           () => {},
         );
     }
+    if (!G.length) handPhoto = handCandidate = null;
     ((M = [...n.values()].map((st) => st.box)),
       n.has(A) || (A = null),
       n.has(T) || (T = null),
@@ -5332,7 +5350,7 @@ function ag(i, t) {
   function tt(y) {
     if (Lt) return;
     z = requestAnimationFrame(tt);
-    if (document.body.classList.contains('arriving') && k !== null && y - k < 80) return;
+    if ((document.body.classList.contains('arriving') || t.editing?.()) && k !== null && y - k < 80) return;
     const X = k === null ? 1 / 60 : Math.min(0.14, Math.max(0, (y - k) / 1e3));
     ((k = y), (V += o ? 0 : X), f.update());
     const manual = activePointers.size || performance.now() < manualUntil;
@@ -5351,8 +5369,9 @@ function ag(i, t) {
       recordArmed = null;
     if (fist && !et.frozen && recordArmed && !recordFist && et.count >= 3) {
       recordFist = true;
+      const id = recordArmed.id;
       recordArmed = null;
-      t.onPhoto('vinyl');
+      t.onPhoto(id);
     }
     gestureView(et, At.pinch || recordFist, X);
     if (et.present) At.active = false;
@@ -5402,7 +5421,7 @@ function ag(i, t) {
         floating: G,
         audio: Z,
         pixels: $,
-        spin: l && !(et.present && et.gesture === 'fist'),
+        spin: l && !t.editing?.() && !(et.present && et.gesture === 'fist'),
       }),
       (p.material.uniforms.time.value = V),
       (p.material.uniforms.pixels.value = $),
@@ -5433,23 +5452,24 @@ function ag(i, t) {
       });
     }
 
-    const showRecord = t.onRecordHint && focused?.id === 'vinyl' && (pointing || at);
+    const showRecord = focused && t.hasSong?.(focused.id) && (pointing || at || !et.present && ot.active);
     if (showRecord) {
       focused.group.getWorldPosition(recordPosition).project(u);
       const dx = ((recordPosition.x - ot.x) * q.clientWidth) / 2,
         dy = ((recordPosition.y - ot.y) * q.clientHeight) / 2;
       const close = Math.hypot(dx, dy) < Math.max(46, q.clientHeight * 0.175);
-      if (!et.frozen) {
+      if (recordArmed?.id !== focused.id || !et.present) recordArmed = null;
+      if (et.present && !et.frozen) {
         if (!close) recordArmed = null;
-        else if (!recordArmed) recordArmed = { x: et.palmX, y: et.palmY, time: et.time };
+        else if (!recordArmed) recordArmed = { id: focused.id, x: et.palmX, y: et.palmY, time: et.time };
         else recordArmed.time = et.time;
       }
-      if (close && recordArmed) {
+      if (close && (recordArmed || !et.present)) {
         const z = -u.worldToLocal(focused.group.getWorldPosition(starCenter)).z;
         const half = (0.69 * focused.group.scale.x * u.projectionMatrix.elements[5]) / (2 * Math.max(1, z));
-        t.onRecordHint((recordPosition.x + 1) / 2, (1 - recordPosition.y) / 2, half);
+        t.onRecordHint((recordPosition.x + 1) / 2, (1 - recordPosition.y) / 2, half, focused.id, et.present);
       } else t.onRecordHint(null);
-      recordShown = !!recordArmed;
+      recordShown = close && (!!recordArmed || !et.present);
     } else if (recordShown) {
       t.onRecordHint(null);
       recordShown = false;
@@ -5473,7 +5493,12 @@ function ag(i, t) {
     {
       shine,
       config: g.update,
-      photos: m.update,
+      photos(items) {
+        recordArmed = null;
+        if (recordShown) t.onRecordHint(null);
+        recordShown = false;
+        m.update(items);
+      },
       setMode(y) {
         N = y;
       },

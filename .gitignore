@@ -9,3 +9,4 @@
 .env*
 .wrangler/
 node_modules/
+/星夜圣诞树*.html

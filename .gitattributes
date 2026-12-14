@@ -1,0 +1,6 @@
+# The offline packer checks file sizes. Keep the same bytes on Windows.
+mediapipe/hands/*.js text eol=lf
+mediapipe/hands/*.data binary
+mediapipe/hands/*.binarypb binary
+mediapipe/hands/*.wasm binary
+mediapipe/hands/*.tflite binary

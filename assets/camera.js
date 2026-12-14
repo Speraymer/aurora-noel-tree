@@ -1,4 +1,4 @@
-import { createHandPresence, idle } from './hand-presence.js';
+import { createHandPresence, idle } from 'noel/presence';
 
 const asset = (name) => window.__MEDIAPIPE_ASSETS__?.[name] || './mediapipe/hands/' + name;
 const bones = [

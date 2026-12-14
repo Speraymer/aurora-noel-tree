@@ -1,4 +1,5 @@
-// The fourth slot is the record. Keep null values for empty frames.
-// Local example: './local/frame.png' and './local/song.mp3'
+// Optional local defaults. Leave the public template empty.
+// Put personal files under local/ and keep these paths out of public commits.
 export const photos = [null, null, null, null];
-export const song = null;
+export const song = null; // Legacy fourth-frame default.
+export const songs = [null, null, null, song];

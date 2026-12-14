@@ -1,8 +1,17 @@
 <!doctype html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07141d">
-<title>星夜圣诞树</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="gift.css?scene=viewfinder1"></head>
+<title>星夜圣诞树</title><link rel="icon" href="favicon.png"><link rel="stylesheet" href="gift.css?scene=studio1"></head>
 <body class="arriving">
+<!-- maker-only -->
+<script>
+  // Only the explicit authoring link can skip the camera prompt.
+  if (new URLSearchParams(location.search).get('dev') === '1') {
+    window.entryChoice = 'pointer';
+    document.body.classList.remove('arriving');
+  }
+</script>
+<!-- /maker-only -->
 <dialog id="arrival" aria-labelledby="arrival-title" aria-describedby="arrival-copy">
   <div class="arrival-layout">
     <svg class="arrival-mark" viewBox="0 0 240 200" fill="none" aria-hidden="true">
@@ -24,11 +33,12 @@
 </dialog>
 <script>
   const entryDialog = document.getElementById('arrival');
-  entryDialog.showModal();
+  if (!window.entryChoice) entryDialog.showModal();
   const permission = document.getElementById('arrival-title');
   // Start the native prompt before downloading the scene or parsing offline assets.
   const firstCamera=window.firstCamera={cancelled:false,stream:null};
   firstCamera.promise=(async()=>{
+    if (window.entryChoice) return null;
     try{
       const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}},audio:false});
       if(firstCamera.cancelled){stream.getTracks().forEach(track=>track.stop());return null}
@@ -88,7 +98,7 @@
 <dd>张开手掌让星光散开。保持张掌或只伸出食指，对准相框稍停，就能放大相框。</dd>
 <dd>在粉色光点旁捏合拇指和食指，带着光点移动，松手放回。</dd>
 <dd>握拳左右移动转树。伸出食指和中指，弯起其余手指。上移拉近，下移拉远。</dd>
-<dt>音乐</dt><dd>点音符播放或暂停。<span id="song-hint" hidden>指向唱片相框，看到提示后原地握拳，就能播放或暂停音乐。也可以直接点唱片。</span></dd></dl>
+<dt>音乐</dt><dd>点音符播放或暂停。<span id="song-hint" hidden>带音符的照片配了歌。点击照片，或指住照片看到提示后原地握拳，即可播放或暂停。移开手，歌会继续播放。</span></dd></dl>
 </section></details></footer>
 <div id="notice" role="status"></div><span id="record-hint" hidden></span><div id="tracking" aria-hidden="true">
   <span class="hand-cursor" hidden></span>
@@ -100,5 +110,117 @@
   </div>
 </div><div id="gesture-label" hidden></div>
 <audio id="player" preload="none" loop src="audio/silent-night-music-box.mp3"></audio>
-<script type="module" src="./gift.js?template=3" onerror="firstCamera.cancel();document.getElementById('arrival-copy').textContent='场景加载失败，请通过本地服务器或 HTTPS 打开。'"></script>
+<!-- application -->
+<link rel="stylesheet" href="assets/developer.css?v=1">
+<svg class="studio-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="art-gift" viewBox="0 0 24 24"><path d="M4 12v9h16v-9M2 7h20v5H2zM12 7v14M12 7S5 8 5 4.4c0-4 6-2.7 7 2.6Zm0 0s7 1 7-2.6c0-4-6-2.7-7 2.6Z"/></symbol>
+    <symbol id="art-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="art-note" viewBox="0 0 24 24"><path d="M8 17V5l12-2v12M8 9l12-2"/><ellipse cx="5" cy="18" rx="3" ry="2.6"/><ellipse cx="17" cy="16" rx="3" ry="2.6"/></symbol>
+    <symbol id="art-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="art-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z" fill="currentColor"/></symbol>
+    <symbol id="art-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="art-cut" viewBox="0 0 24 24"><path d="M6 3v15h15M3 6h15v15"/></symbol>
+    <symbol id="art-fit" viewBox="0 0 24 24"><path d="M4 10V4h6M14 4h6v6M4 14v6h6M20 14v6h-6"/></symbol>
+    <symbol id="art-change" viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 0 1 15-2l2 3m0-6v6h-6M20 15a8.5 8.5 0 0 1-15 2l-2-3m0 6v-6h6"/></symbol>
+    <symbol id="art-photo" viewBox="0 0 40 40"><rect x="4" y="7" width="29" height="26" rx="3"/><path d="m4 27 8-8 8 8 4-4 9 8M29 7h6m-3-3v6" /><circle cx="22" cy="15" r="3"/></symbol>
+    <symbol id="art-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="art-preview" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="art-folder" viewBox="0 0 24 24"><path d="M3 19V5h7l2 2h9v3M3 19l3-9h16l-3 9Z"/></symbol>
+    <symbol id="art-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  </defs>
+</svg>
+<button id="dev-open" class="make-tree" aria-haspopup="dialog">
+  <svg aria-hidden="true"><use href="#art-gift"/></svg>制作圣诞树
+</button>
+<dialog id="studio" aria-labelledby="studio-title" aria-describedby="studio-help">
+  <div class="studio-head">
+    <svg class="ornaments" viewBox="0 0 260 120" fill="none" aria-hidden="true">
+      <defs>
+        <path id="spark" d="M0-11Q1-1 8 0 1 1 0 11-1 1-8 0-1-1 0-11Z" fill="currentColor"/>
+        <path id="facet" d="M0-18Q-16 0 0 18M0-18Q16 0 0 18M0-18V18"/>
+      </defs>
+      <g stroke="currentColor" stroke-width=".9">
+        <path d="M56 0v37m63-37v58m65-58v25M0 0q105 81 231 0" opacity=".5"/>
+        <circle cx="56" cy="51" r="12"/><circle cx="119" cy="80" r="18"/>
+        <path d="M52 40v-4h8v4m54 23v-5h10v5m-23 17q18 13 36 0m-36-3q18 13 36 0"/>
+        <use href="#facet" transform="translate(56 51) scale(.66)"/>
+        <path d="m184 25 4.6 11 12 1-9.2 8.3 2.6 11.7-10-6.5-10 6.5 2.5-11.7-9-8.3 12-1Z"/>
+        <path d="M184 25v17l17-5m-17 5 10 15m-10-15-10 15m10-15-16.5-5" opacity=".55"/>
+      </g>
+      <use href="#spark" x="85" y="78"/><use href="#spark" x="152" y="23"/>
+      <use href="#spark" transform="translate(23 31) scale(.55)"/><use href="#spark" transform="translate(185 88) scale(.55)"/>
+      <circle cx="91" cy="26" r="1.7" fill="currentColor"/><circle cx="42" cy="84" r="1.3" fill="currentColor"/>
+      <circle cx="159" cy="67" r="1.6" fill="currentColor"/><circle cx="216" cy="38" r="1.2" fill="currentColor"/>
+    </svg>
+    <div class="signature" lang="fr">Aurora Noël</div>
+    <h2 id="studio-title" tabindex="-1" autofocus>制作圣诞树</h2>
+    <p id="studio-help">点击或拖入照片，每张都能配一首歌。拖动照片可以连同配乐一起换位。</p>
+    <button class="quiet circle" id="studio-close" aria-label="返回圣诞树" title="返回圣诞树"><svg aria-hidden="true"><use href="#art-close"/></svg></button>
+  </div>
+  <fieldset id="studio-fields">
+    <div class="frame-tools">
+      <span id="frame-count"></span>
+      <button id="restore" class="quiet" title="打开本页导出的 HTML 文件继续编辑"><svg aria-hidden="true"><use href="#art-folder"/></svg>打开已有礼物</button>
+      <input id="restore-file" type="file" accept=".html,text/html" hidden>
+      <button id="batch" class="quiet"><svg aria-hidden="true"><use href="#art-add"/></svg>批量添加照片</button>
+      <input id="batch-files" type="file" accept="image/*" multiple hidden>
+    </div>
+    <div class="slots"></div>
+    <div class="wishes">
+      <label>树旁寄语<input id="greeting-text" type="text" maxlength="42" placeholder="圣诞快乐，平安喜乐。" autocomplete="off"></label>
+      <label>点亮树顶星时的祝福<input id="star-text" type="text" maxlength="42" placeholder="圣诞快乐！" autocomplete="off"></label>
+    </div>
+  </fieldset>
+  <div class="export-feedback" hidden>
+    <span role="status" id="export-status"></span>
+    <button id="stop-export" class="quiet" hidden>取消导出</button>
+    <a id="repeat-download" download="星夜圣诞树.html" hidden>重新下载</a>
+    <progress max="100" id="export-progress" hidden></progress>
+  </div>
+  <div class="studio-actions">
+    <div class="file-note">
+      <span><svg aria-hidden="true"><use href="#art-lock"/></svg>素材只在本机处理，刷新页面会清空。</span>
+      <span id="size-note"></span>
+    </div>
+    <button id="clear-all" class="quiet">清空</button>
+    <button id="show-gift" class="secondary"><svg aria-hidden="true"><use href="#art-preview"/></svg>预览</button>
+    <button id="export-gift" class="primary"><svg aria-hidden="true"><use href="#art-download"/></svg>导出礼物</button>
+  </div>
+</dialog>
+<template id="frame-editor">
+  <section class="slot">
+    <div class="print">
+      <button class="choose-photo">
+        <span class="empty-print"><svg aria-hidden="true"><use href="#art-photo"/></svg>添加照片</span>
+        <img hidden alt="" draggable="false">
+        <span class="swap-print" hidden><svg aria-hidden="true"><use href="#art-change"/></svg>更换</span>
+      </button>
+      <span class="slot-number"></span>
+      <input type="file" class="photo-file" accept="image/*" multiple hidden>
+      <button class="remove-photo circle" hidden><svg aria-hidden="true"><use href="#art-close"/></svg></button>
+      <button class="fit-photo circle" hidden><svg aria-hidden="true"><use href="#art-cut"/></svg></button>
+    </div>
+    <div class="pairing">
+      <button class="hear-song circle" hidden><svg aria-hidden="true"><use href="#art-play"/></svg></button>
+      <button class="choose-song"><svg aria-hidden="true"><use href="#art-note"/></svg><span>添加音乐</span></button>
+      <input type="file" class="song-file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.opus" hidden>
+      <button class="remove-song circle" hidden><svg aria-hidden="true"><use href="#art-close"/></svg></button>
+    </div>
+  </section>
+</template>
+
+<script type="importmap" id="modules">
+{
+  "imports": {
+    "noel/app": "./gift.js?v=studio1",
+    "noel/audio": "./assets/scene-audio.js",
+    "noel/camera": "./assets/camera.js?v=studio1",
+    "noel/presence": "./assets/hand-presence.js",
+    "noel/scene": "./assets/scene-C8jJEz2G.js?v=studio1",
+    "noel/random": "./assets/index-BsbVDg-x.js?photo=2"
+  }
+}
+</script>
+<script type="module" src="./assets/developer.js?v=1" onerror="firstCamera.cancel();document.getElementById('arrival-copy').textContent='场景加载失败，请通过本地服务器或 HTTPS 打开。'"></script>
 </body></html>
